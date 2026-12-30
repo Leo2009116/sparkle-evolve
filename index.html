@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Sparkle Evolve v0.3</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:system-ui,-apple-system,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0;touch-action:none}
+.panel{background:rgba(8,32,52,.82);border:1px solid rgba(255,255,255,.28);border-radius:14px}
+#topLeft{position:fixed;top:10px;left:10px;display:flex;flex-direction:column;gap:8px;z-index:5}
+#treeBtn{pointer-events:auto;border:1px solid rgba(255,255,255,.35);background:rgba(8,32,52,.85);color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:999px;min-height:44px}
+#moon{padding:8px 12px;font-size:13px;font-weight:700;display:none;max-width:230px}
+#moon b{color:#ff8fa3;font-size:15px;letter-spacing:.5px}
+#board{position:fixed;top:10px;right:10px;padding:9px 12px;z-index:5;font-size:13px;min-width:150px}
+#board h3{margin:0 0 5px;font-size:13px;letter-spacing:.4px}
+#board div{display:flex;justify-content:space-between;gap:14px;line-height:1.55}
+#board .me{color:#ffd166;font-weight:900}
+#bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(480px,52vw);z-index:5;text-align:center}
+.bar{height:20px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);overflow:hidden;position:relative;margin-top:5px}
+.bar i{display:block;height:100%;transition:width .15s}
+#hpFill{background:#ff6b81}#xpFill{background:#2e6fb7}
+.bar span{position:absolute;inset:0;font-size:12px;font-weight:800;line-height:20px;text-shadow:0 1px 2px #000}
+#mini{position:fixed;left:10px;bottom:12px;width:150px;height:92px;z-index:5;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(4,24,40,.8)}
+#btns{position:fixed;right:16px;bottom:16px;z-index:6;display:flex;align-items:flex-end;gap:12px}
+.round{border-radius:50%;border:3px solid rgba(255,255,255,.9);color:#fff;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.4);touch-action:none}
+#boost{width:104px;height:104px;background:#f59e42;font-size:19px}
+#skill{width:78px;height:78px;background:#7c5cd6;font-size:12px;line-height:1.15;padding:6px}
+.round:disabled{opacity:.45}
+#ver{position:fixed;left:12px;bottom:110px;font-size:11px;opacity:.85;z-index:5;text-shadow:0 1px 2px #000}
+#toast{position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:7;font-size:22px;font-weight:900;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+.overlay{position:fixed;inset:0;display:none;place-items:center;background:rgba(2,14,24,.72);z-index:10;padding:14px}
+.overlay .card{background:#0a2f47;border:2px solid #7bdff2;border-radius:22px;padding:20px;max-width:860px;width:100%;max-height:92vh;overflow:auto;text-align:center}
+.overlay h1{margin:2px 0 4px;font-size:26px}.overlay p{margin:4px 0 14px;opacity:.9}
+.choices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.choice{flex:1 1 150px;max-width:220px;background:#0e3d5c;border:2px solid rgba(255,255,255,.3);border-radius:18px;padding:16px 12px;color:#fff;min-height:132px}
+.choice:active{border-color:#ffd166}
+.choice .dot{width:52px;height:52px;border-radius:50%;margin:0 auto 8px;border:3px solid rgba(255,255,255,.8)}
+.choice b{font-size:18px;display:block}.choice .sk{color:#ffd166;font-weight:800;display:block;margin:4px 0}.choice small{opacity:.9;line-height:1.35;display:block}
+#treeGrid{display:grid;grid-template-columns:repeat(6,minmax(118px,1fr));gap:8px;overflow-x:auto;text-align:left;padding-bottom:6px}
+.tierCol h4{margin:2px 0 6px;text-align:center;color:#7bdff2}
+.node{background:#0e3d5c;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px;margin-bottom:8px;font-size:12px;line-height:1.35}
+.node.cur{border-color:#ffd166;box-shadow:0 0 0 2px #ffd166 inset}
+.node b{display:block;font-size:13px}.node .sk{color:#ffd166;font-weight:700}
+.closeBtn{margin-top:12px;font-size:17px;font-weight:900;padding:12px 30px;border:0;border-radius:999px;background:#ffd166;color:#123;min-height:48px}
+@media(max-width:640px){#board{min-width:118px;font-size:11px}#mini{width:104px;height:66px}#ver{bottom:84px}#bottom{width:46vw}#boost{width:88px;height:88px}#skill{width:68px;height:68px}}
+</style></head><body>
+<canvas id="game"></canvas>
+<div id="topLeft"><button id="treeBtn">Evolution Tree</button><div id="moon" class="panel"></div></div>
+<div id="board" class="panel"><h3>Leaderboard&nbsp;&nbsp;XP</h3><div id="boardRows"></div></div>
+<canvas id="mini" width="300" height="184"></canvas>
+<div id="bottom">
+ <div class="bar"><i id="hpFill"></i><span id="hpText"></span></div>
+ <div class="bar"><i id="xpFill"></i><span id="xpText"></span></div>
+</div>
+<div id="btns"><button id="skill" class="round">SKILL</button><button id="boost" class="round">BOOST</button></div>
+<div id="ver">Sparkle Evolve v0.3 · 20261230-proto3</div>
+<div id="toast"></div>
+
+<div class="overlay" id="startOv"><div class="card"><h1>Sparkle Evolve</h1><p>Pick your starter. Eat, grow, evolve. Every animal has its own skill.</p><div class="choices" id="startChoices"></div></div></div>
+<div class="overlay" id="evoOv"><div class="card"><h1>Evolution!</h1><p id="evoText"></p><div class="choices" id="evoChoices"></div></div></div>
+<div class="overlay" id="treeOv"><div class="card"><h1>Evolution Tree</h1><p>24 animals · 6 tiers · every animal has a different skill</p><div id="treeGrid"></div><button class="closeBtn" id="treeClose">Close</button></div></div>
+<div class="overlay" id="endOv"><div class="card"><h1 id="endTitle">Eaten!</h1><p id="endText"></p><button class="closeBtn" id="againBtn">Play again</button></div></div>
+
+<script>
+'use strict';
+const c=document.getElementById('game'),x=c.getContext('2d');
+const mini=document.getElementById('mini'),mx=mini.getContext('2d');
+let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+
+const WORLD={w:2600,h:1500};
+const XP_NEED=[0,120,320,680,1250,2100]; // cumulative XP to reach tier 1..6
+// 24 animals, 4 per tier. next = indices into next tier (branching DAG, 2 choices each)
+const ANIMALS=[
+// tier 1 starters
+{name:'Clownfish',tier:1,col:'#ff9f43',skill:'Dart Dash',type:'dash',cd:5,desc:'Burst forward, brief invulnerable',next:[0,3]},
+{name:'Tadpole',tier:1,col:'#a3b18a',skill:'Mud Camo',type:'camo',cd:9,desc:'Invisible 3s, bots lose you',next:[0,1]},
+{name:'Arctic Cod',tier:1,col:'#caf0f8',skill:'Frost Ring',type:'frost',cd:9,desc:'Slow nearby enemies 50%',next:[1,2]},
+{name:'Shrimp',tier:1,col:'#ffb4a2',skill:'Snap Dodge',type:'dodge',cd:5,desc:'Leap back, invulnerable',next:[2,3]},
+// tier 2
+{name:'Pufferfish',tier:2,col:'#e9c46a',skill:'Spike Inflate',type:'inflate',cd:11,desc:'Half damage, reflect + poison',next:[0,2]},
+{name:'Axolotl',tier:2,col:'#ffc8dd',skill:'Regen Pulse',type:'regen',cd:12,desc:'Heal 30% over 3s',next:[0,1]},
+{name:'Penguin',tier:2,col:'#4361ee',skill:'Ice Slide',type:'slide',cd:8,desc:'Fast slide, sharp turns',next:[1,3]},
+{name:'Octopus',tier:2,col:'#9d4edd',skill:'Ink Cloud',type:'ink',cd:10,desc:'Ink blinds chasers',next:[2,3]},
+// tier 3
+{name:'Lionfish',tier:3,col:'#e76f51',skill:'Venom Quills',type:'venom',cd:10,desc:'Poison all nearby',next:[0,2]},
+{name:'Electric Eel',tier:3,col:'#ffd60a',skill:'Shock Arc',type:'shock',cd:11,desc:'Stun nearby 1.5s',next:[0,3]},
+{name:'Stingray',tier:3,col:'#8d99ae',skill:'Sand Bury',type:'bury',cd:11,desc:'Hide, next bite x3',next:[1,2]},
+{name:'Swordfish',tier:3,col:'#48cae4',skill:'Bleed Lunge',type:'lunge',cd:8,desc:'Piercing lunge, bleed',next:[1,3]},
+// tier 4
+{name:'Sea Turtle',tier:4,col:'#2a9d8f',skill:'Shell Guard',type:'guard',cd:13,desc:'70% less damage 3s',next:[0,1]},
+{name:'Barracuda',tier:4,col:'#90e0ef',skill:'Chain Bite',type:'chain',cd:7,desc:'Snap bite, kill refunds cd',next:[0,2]},
+{name:'Giant Squid',tier:4,col:'#ef476f',skill:'Tentacle Grab',type:'grab',cd:11,desc:'Pull nearest prey in',next:[1,3]},
+{name:'Beluga',tier:4,col:'#f1faee',skill:'Sonar Ping',type:'sonar',cd:10,desc:'Reveal all, prey slowed',next:[2,3]},
+// tier 5
+{name:'Great White',tier:5,col:'#adb5bd',skill:'Blood Frenzy',type:'frenzy',cd:14,desc:'+Speed +damage 5s',next:[0,3]},
+{name:'Crocodile',tier:5,col:'#588157',skill:'Death Roll',type:'roll',cd:12,desc:'Spin AoE heavy damage',next:[0,1]},
+{name:'Narwhal',tier:5,col:'#b8f2e6',skill:'Ice Lance',type:'lance',cd:8,desc:'Shoot slowing lance',next:[1,2]},
+{name:'Sunfish',tier:5,col:'#f4a261',skill:'Sun Heal',type:'heal',cd:15,desc:'Heal 40%, cleanse poison',next:[2,3]},
+// tier 6
+{name:'Orca',tier:6,col:'#212529',skill:'Grab & Throw',type:'throw',cd:12,desc:'Grab nearest, hurl it',next:[]},
+{name:'Komodo Dragon',tier:6,col:'#6a994e',skill:'Venom Spit',type:'spit',cd:9,desc:'Ranged stacking venom',next:[]},
+{name:'Blue Whale',tier:6,col:'#277da1',skill:'Vortex Song',type:'vortex',cd:14,desc:'Pull prey, push predators',next:[]},
+{name:'Mosasaurus',tier:6,col:'#7209b7',skill:'Apex Roar',type:'roar',cd:15,desc:'Fear all nearby, they flee',next:[]}
+];
+const BOT_NAMES=['wompys','Easton2013','logan17','ruby','dat17512','Mako','Puff','Nori','Kaito','Bubbles','Sardine','Tempest','Miso','Guppy'];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function animalOf(e){return ANIMALS[(e.tier-1)*4+e.idx]}
+function radiusOf(tier){return 15+tier*7}
+function maxHpOf(tier){return 180+tier*130}
+function biteOf(tier){return 14+tier*11}
+
+let p=null,bots=[],food=[],projs=[],clouds=[],target=null,keys={};
+let paused=true,over=false,last=0,simT=0,boardT=0;
+let moon={phase:'wait',t:45}; // wait -> blood 25s -> wait
+const cam={x:0,y:0};
+
+function makeEntity(name,tier,idx,isPlayer){
+ const hp=maxHpOf(tier);
+ return {name,tier,idx,isPlayer:!!isPlayer,x:rnd(150,WORLD.w-150),y:rnd(150,WORLD.h-150),vx:0,vy:0,face:1,
+  hp,maxHp:hp,xp:isPlayer?0:Math.floor(rnd(0,XP_NEED[Math.min(5,tier)]+200)),biteCd:0,hurtCd:0,
+  skillCd:0,boostCd:0,boostT:0,invuln:0,camo:0,armor:0,armorVal:0,regen:0,slide:0,bury:0,ambush:false,
+  frenzy:0,sonar:0,stun:0,slow:0,poison:0,poisonDps:0,bleed:0,fear:0,blind:0,wander:rnd(0,6.28),wt:0,dead:false};
+}
+function spawnFood(){food.push({x:rnd(30,WORLD.w-30),y:rnd(30,WORLD.h-30),r:rnd(3.5,7),xp:Math.round(rnd(6,14))})}
+function spawnBot(nearTier){
+ const tier=clamp(Math.round(nearTier+rnd(-1.6,1.6)),1,6);
+ const b=makeEntity(BOT_NAMES[Math.floor(Math.random()*BOT_NAMES.length)]+Math.floor(rnd(2,99)),tier,Math.floor(rnd(0,4)),false);
+ if(p&&dist(b,p)<420){b.x=clamp(p.x+rnd(-900,900),80,WORLD.w-80);b.y=clamp(p.y+rnd(-600,600),80,WORLD.h-80)}
+ bots.push(b);return b;
+}
+function startGame(starterIdx){
+ p=makeEntity('ktw037',1,starterIdx,true);
+ p.x=WORLD.w/2;p.y=WORLD.h/2;target={x:p.x,y:p.y};
+ bots=[];food=[];projs=[];clouds=[];over=false;simT=0;moon={phase:'wait',t:45};
+ for(let i=0;i<14;i++)spawnBot(1+i%4);
+ for(let i=0;i<110;i++)spawnFood();
+ hide('startOv');hide('endOv');paused=false;toast(animalOf(p).name+' · '+animalOf(p).skill);
+ updateHud(true);
+}
+function show(id){document.getElementById(id).style.display='grid'}
+function hide(id){document.getElementById(id).style.display='none'}
+let toastTimer=null;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,1800)}
+
+// ---------- evolution ----------
+function checkEvolve(){
+ if(!p||over||p.tier>=6)return;
+ if(p.xp>=XP_NEED[p.tier]){ // XP_NEED[tier] = need for tier+1
+  paused=true;
+  const cur=animalOf(p);
+  document.getElementById('evoText').textContent=cur.name+' can evolve to Tier '+(p.tier+1)+' — pick one:';
+  const wrap=document.getElementById('evoChoices');wrap.innerHTML='';
+  cur.next.forEach(nIdx=>{
+   const a=ANIMALS[p.tier*4+nIdx];
+   const btn=document.createElement('button');btn.className='choice';
+   btn.innerHTML='<div class="dot" style="background:'+a.col+'"></div><b>'+a.name+'</b><span class="sk">'+a.skill+'</span><small>'+a.desc+'</small>';
+   btn.onclick=()=>evolveTo(nIdx);
+   wrap.appendChild(btn);
+  });
+  show('evoOv');
+ }
+}
+function evolveTo(nIdx){
+ p.tier++;p.idx=nIdx;
+ const newMax=maxHpOf(p.tier)*(moon.phase==='blood'?1.1:1);
+ p.hp=Math.min(newMax,p.hp+(newMax-p.maxHp));p.maxHp=newMax;
+ p.skillCd=0;p.invuln=Math.max(p.invuln,1);
+ hide('evoOv');paused=false;
+ toast('Evolved: '+animalOf(p).name+' · '+animalOf(p).skill);
+ updateHud(true);checkEvolve();
+}
+
+// ---------- skills (generic engine) ----------
+function nearby(e,r){return bots.filter(b=>!b.dead&&dist(e,b)<r)}
+function damage(targetE,amount,src){
+ if(targetE.dead||targetE.invuln>0)return;
+ let amt=amount;
+ if(targetE.armor>0)amt*= (1-clamp(targetE.armorVal,0,0.8));
+ targetE.hp-=amt;targetE.hurtCd=0.25;
+ if(targetE.isPlayer&&targetE.armor>0&&animalOf(targetE).type==='inflate'&&src&&!src.isPlayer){
+   src.hp-=amount*0.6;src.poison=Math.max(src.poison,3);src.poisonDps=Math.max(src.poisonDps,8);
+ }
+ if(targetE.hp<=0)kill(targetE,src);
+}
+function kill(e,src){
+ if(e.dead)return;e.dead=true;
+ if(e.isPlayer){endGame();return}
+ if(src&&src.isPlayer){
+   gainXp(Math.round(40+e.tier*45));
+   if(animalOf(p).type==='chain')p.skillCd=Math.min(p.skillCd,1);
+   toast('Ate '+e.name+' (Tier '+e.tier+')');
+ }else if(src){src.xp+=40+e.tier*45}
+}
+function gainXp(n){
+ if(moon.phase==='blood')n=Math.round(n*1.5);
+ p.xp+=n;checkEvolve();
+}
+function useSkill(){
+ if(!p||paused||over||p.skillCd>0)return;
+ const a=animalOf(p);p.skillCd=a.cd;
+ const dirx=p.face,ang=Math.atan2(p.vy,p.vx)||(dirx>0?0:Math.PI);
+ switch(a.type){
+  case 'dash':p.vx=Math.cos(ang)*900;p.vy=Math.sin(ang)*900;p.invuln=Math.max(p.invuln,0.5);break;
+  case 'dodge':p.vx=-Math.cos(ang)*820;p.vy=-Math.sin(ang)*820;p.invuln=Math.max(p.invuln,0.7);break;
+  case 'camo':p.camo=3;break;
+  case 'frost':nearby(p,240).forEach(b=>b.slow=Math.max(b.slow,2.5));ringFx(p,'#caf0f8');break;
+  case 'inflate':p.armor=3;p.armorVal=0.5;break;
+  case 'regen':p.regen=3;break;
+  case 'slide':p.slide=2.2;p.boostT=Math.max(p.boostT,1.2);break;
+  case 'ink':clouds.push({x:p.x,y:p.y,r:130,t:3.5});nearby(p,260).forEach(b=>b.blind=Math.max(b.blind,3));break;
+  case 'venom':nearby(p,230).forEach(b=>{b.poison=Math.max(b.poison,4);b.poisonDps=Math.max(b.poisonDps,14)});ringFx(p,'#95d5b2');break;
+  case 'shock':nearby(p,240).forEach(b=>{b.stun=Math.max(b.stun,1.5);damage(b,30,p)});ringFx(p,'#ffd60a');break;
+  case 'bury':p.bury=3;p.camo=Math.max(p.camo,3);p.ambush=true;break;
+  case 'lunge':p.vx=Math.cos(ang)*980;p.vy=Math.sin(ang)*980;nearby(p,200).forEach(b=>{b.bleed=Math.max(b.bleed,4);damage(b,biteOf(p.tier)*1.4,p)});break;
+  case 'guard':p.armor=3;p.armorVal=0.7;break;
+  case 'chain':{const t=nearestBot(320);if(t){p.x+=(t.x-p.x)*0.55;p.y+=(t.y-p.y)*0.55;damage(t,biteOf(p.tier)*1.8,p)}break}
+  case 'grab':{const t=nearestBot(380);if(t){t.x=p.x+dirx*60;t.y=p.y;t.stun=Math.max(t.stun,0.8);damage(t,biteOf(p.tier),p)}break}
+  case 'sonar':p.sonar=4;nearby(p,700).forEach(b=>b.slow=Math.max(b.slow,1.5));ringFx(p,'#90e0ef');break;
+  case 'frenzy':p.frenzy=5;break;
+  case 'roll':nearby(p,190).forEach(b=>damage(b,biteOf(p.tier)*2.2,p));ringFx(p,'#588157');break;
+  case 'lance':projs.push({x:p.x,y:p.y,vx:Math.cos(ang)*760,vy:Math.sin(ang)*760,r:9,t:1.1,kind:'lance',dmg:biteOf(p.tier)*1.5});break;
+  case 'heal':p.hp=Math.min(p.maxHp,p.hp+p.maxHp*0.4);p.poison=0;p.bleed=0;ringFx(p,'#ffd166');break;
+  case 'throw':{const t=nearestBot(340);if(t){damage(t,biteOf(p.tier)*1.6,p);t.vx=dirx*900;t.vy=-260;t.stun=Math.max(t.stun,1.2)}break}
+  case 'spit':projs.push({x:p.x,y:p.y,vx:Math.cos(ang)*640,vy:Math.sin(ang)*640,r:11,t:1.3,kind:'spit',dmg:biteOf(p.tier)});break;
+  case 'vortex':bots.forEach(b=>{if(b.dead)return;const d=dist(p,b);if(d<520){const s=(b.tier<=p.tier?1:-1)*420*(1-d/520);b.vx+=(p.x-b.x)/(d||1)*s;b.vy+=(p.y-b.y)/(d||1)*s}});ringFx(p,'#277da1');break;
+  case 'roar':nearby(p,460).forEach(b=>{b.fear=Math.max(b.fear,3);b.stun=Math.max(b.stun,0.4)});ringFx(p,'#c77dff');break;
+ }
+ toast(a.skill+'!');
+ updateHud(true);
+}
+let rings=[];
+function ringFx(e,col){rings.push({x:e.x,y:e.y,r:20,max:250,t:0.45,col})}
+function nearestBot(r){let best=null,bd=r;bots.forEach(b=>{if(b.dead)return;const d=dist(p,b);if(d<bd){bd=d;best=b}});return best}
+function boost(){
+ if(!p||paused||over||p.boostCd>0)return;
+ p.boostCd=2.6;p.boostT=0.85;
+}
+
+// ---------- update ----------
+function tickEntity(e,dt){
+ ['biteCd','hurtCd','skillCd','boostCd','boostT','invuln','camo','armor','regen','slide','bury','frenzy','sonar','stun','slow','fear','blind'].forEach(k=>{if(e[k]>0)e[k]=Math.max(0,e[k]-dt)});
+ if(e.poison>0){e.poison-=dt;e.hp-=e.poisonDps*dt;if(e.hp<=0)kill(e,null)}
+ if(e.bleed>0){e.bleed-=dt;e.hp-=10*dt;if(e.hp<=0)kill(e,null)}
+ if(e.regen>0)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.1*dt);
+}
+function speedOf(e){
+ let s=255-e.tier*9;
+ if(e.boostT>0)s*=1.85;
+ if(e.slide>0)s*=1.5;
+ if(e.frenzy>0)s*=1.4;
+ if(e.slow>0)s*=0.5;
+ if(e.bury>0)s*=0.25;
+ return Math.max(90,s);
+}
+function update(dt){
+ simT+=dt;
+ // blood moon cycle
+ moon.t-=dt;
+ if(moon.t<=0){
+  if(moon.phase==='wait'){moon.phase='blood';moon.t=25;p.maxHp=maxHpOf(p.tier)*1.1;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*0.1);toast('BLOOD MOON · x1.5 XP')}
+  else{moon.phase='wait';moon.t=65;p.maxHp=maxHpOf(p.tier);p.hp=Math.min(p.hp,p.maxHp);toast('Blood Moon ended')}
+ }
+ tickEntity(p,dt);
+ // player movement toward pointer target (world coords)
+ let dx=target.x-p.x,dy=target.y-p.y;
+ if(keys.ArrowLeft||keys.a)dx=-200;if(keys.ArrowRight||keys.d)dx=200;
+ if(keys.ArrowUp||keys.w)dy=-200;if(keys.ArrowDown||keys.s)dy=200;
+ const d=Math.hypot(dx,dy),sp=speedOf(p);
+ if(d>14&&p.stun<=0){const tx=dx/d*sp,ty=dy/d*sp;const k=p.slide>0?0.06:0.18;p.vx+=(tx-p.vx)*k;p.vy+=(ty-p.vy)*k;p.face=dx>=0?1:-1}
+ else{p.vx*=0.88;p.vy*=0.88}
+ p.x=clamp(p.x+p.vx*dt,30,WORLD.w-30);p.y=clamp(p.y+p.vy*dt,30,WORLD.h-30);
+ cam.x=clamp(p.x-W/2,0,Math.max(0,WORLD.w-W));cam.y=clamp(p.y-H/2,0,Math.max(0,WORLD.h-H));
+ if(WORLD.w<W)cam.x=(WORLD.w-W)/2;if(WORLD.h<H)cam.y=(WORLD.h-H)/2;
+
+ // food (collect spawns after filter, never push during filter)
+ let eatenFood=0;
+ food=food.filter(f=>{
+  if(dist(p,f)<radiusOf(p.tier)+f.r){gainXp(f.xp);eatenFood++;return false}
+  return true;
+ });
+ while(eatenFood-->0)spawnFood();
+
+ // bots AI + combat
+ let deadBots=0;
+ bots.forEach(b=>{
+  if(b.dead)return;
+  tickEntity(b,dt);if(b.dead)return;
+  b.wt-=dt;if(b.wt<=0){b.wt=rnd(1,2.6);b.wander=rnd(0,6.28)}
+  let ax=Math.cos(b.wander),ay=Math.sin(b.wander);
+  const dp=dist(b,p),canSee=p.camo<=0&&b.blind<=0;
+  if(b.fear>0&&dp<520){ax=(b.x-p.x)/(dp||1);ay=(b.y-p.y)/(dp||1)}
+  else if(canSee&&dp<430){
+   if(b.tier>p.tier){ax=(p.x-b.x)/dp;ay=(p.y-b.y)/dp}
+   else if(b.tier<p.tier){ax=(b.x-p.x)/dp;ay=(b.y-p.y)/dp}
+  }
+  const bs=speedOf(b)*(b.stun>0?0:1);
+  b.vx+=(ax*bs-b.vx)*0.05;b.vy+=(ay*bs-b.vy)*0.05;
+  b.x=clamp(b.x+b.vx*dt,30,WORLD.w-30);b.y=clamp(b.y+b.vy*dt,30,WORLD.h-30);
+  if(Math.abs(b.vx)>4)b.face=b.vx>=0?1:-1;
+  // bots slowly gain xp / evolve offscreen-lite
+  b.xp+=dt*3;
+  if(b.tier<6&&b.xp>=XP_NEED[b.tier]*1.6){b.tier++;b.idx=Math.floor(rnd(0,4));b.maxHp=maxHpOf(b.tier);b.hp=b.maxHp}
+  // contact bite
+  const rr=radiusOf(p.tier)+radiusOf(b.tier);
+  if(dp<rr*0.92){
+   if(b.tier<p.tier||(b.tier===p.tier&&radiusOf(p.tier)>=radiusOf(b.tier))){
+    if(p.biteCd<=0){p.biteCd=0.45;let dmg=biteOf(p.tier)*(p.frenzy>0?1.5:1);if(p.ambush){dmg*=3;p.ambush=false;p.bury=0;p.camo=0}damage(p===b?b:b,dmg,p)}
+   }
+   if(b.tier>p.tier&&b.biteCd<=0&&canSee){b.biteCd=0.7;damage(p,biteOf(b.tier),b)}
+   else if(b.tier===p.tier&&b.biteCd<=0&&canSee){b.biteCd=0.9;damage(p,biteOf(b.tier)*0.5,b)}
+  }
+ });
+ bots=bots.filter(b=>{if(b.dead){deadBots++;return false}return true});
+ while(deadBots-->0)spawnBot(p.tier);
+
+ // projectiles
+ projs=projs.filter(pr=>{
+  pr.t-=dt;pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;
+  if(pr.t<=0)return false;
+  for(const b of bots){if(!b.dead&&dist(pr,b)<radiusOf(b.tier)+pr.r){
+    damage(b,pr.dmg,p);
+    if(pr.kind==='lance')b.slow=Math.max(b.slow,2);
+    if(pr.kind==='spit'){b.poison=Math.max(b.poison,5);b.poisonDps=Math.max(b.poisonDps,18)}
+    return false;
+  }}
+  return true;
+ });
+ clouds=clouds.filter(cl=>{cl.t-=dt;return cl.t>0});
+ rings=rings.filter(r=>{r.t-=dt;r.r+=(r.max-r.r)*dt*7;return r.t>0});
+ // passive heal out of combat
+ if(p.hurtCd<=0)p.hp=Math.min(p.maxHp,p.hp+2.2*dt);
+ boardT-=dt;if(boardT<=0){boardT=0.5;updateHud()}
+}
+function endGame(){
+ over=true;paused=true;
+ document.getElementById('endTitle').textContent=p.tier>=6?'Apex Legend!':'Eaten!';
+ document.getElementById('endText').textContent=animalOf(p).name+' · Tier '+p.tier+' · '+Math.floor(p.xp)+' XP';
+ show('endOv');
+}
+
+// ---------- draw ----------
+function drawAnimal(e,sx,sy){
+ const a=animalOf(e),r=radiusOf(e.tier);
+ x.save();x.translate(sx,sy);x.scale(e.face,1);
+ if(e.camo>0)x.globalAlpha=0.3;
+ if(e.hurtCd>0&&Math.floor(simT*14)%2===0)x.globalAlpha=0.55;
+ const inflate=(a.type==='inflate'&&e.armor>0)?1.45:1;
+ x.fillStyle=a.col;
+ x.strokeStyle=(!e.isPlayer&&e.tier>p.tier)?'#ff3344':'rgba(255,255,255,.8)';
+ x.lineWidth=(!e.isPlayer&&e.tier>p.tier)?4:2;
+ x.beginPath();x.moveTo(-r*0.75,0);x.lineTo(-r*1.5,-r*0.65);x.lineTo(-r*1.5,r*0.65);x.closePath();x.fill();
+ x.beginPath();x.ellipse(0,0,r*1.15*inflate,r*0.74*inflate,0,0,Math.PI*2);x.fill();x.stroke();
+ if(e.armor>0){x.strokeStyle='#ffd166';x.lineWidth=3;x.beginPath();x.ellipse(0,0,r*1.3,r*0.9,0,0,Math.PI*2);x.stroke()}
+ if(e.frenzy>0){x.strokeStyle='#ff3344';x.lineWidth=3;x.beginPath();x.ellipse(0,0,r*1.35,r*0.95,0,0,Math.PI*2);x.stroke()}
+ x.fillStyle='#fff';x.beginPath();x.arc(r*0.48,-r*0.18,r*0.22,0,Math.PI*2);x.fill();
+ x.fillStyle='#123';x.beginPath();x.arc(r*0.57,-r*0.18,r*0.11,0,Math.PI*2);x.fill();
+ x.strokeStyle='#123';x.lineWidth=2;x.beginPath();x.arc(r*0.84,r*0.14,r*0.2,0.15,Math.PI*0.75);x.stroke();
+ x.restore();
+ // name + tier + hp
+ x.save();x.textAlign='center';x.font='700 12px system-ui';x.fillStyle='#fff';x.shadowColor='#000';x.shadowBlur=3;
+ x.fillText(e.name+' · T'+e.tier,sx,sy-r-16);
+ x.shadowBlur=0;x.fillStyle='rgba(0,0,0,.5)';x.fillRect(sx-26,sy-r-12,52,5);
+ x.fillStyle=e.isPlayer?'#ffd166':'#ff6b81';x.fillRect(sx-26,sy-r-12,52*clamp(e.hp/e.maxHp,0,1),5);
+ x.restore();
+}
+function draw(){
+ const blood=moon.phase==='blood';
+ const g=x.createLinearGradient(0,0,0,H);
+ if(blood){g.addColorStop(0,'#7f1d2d');g.addColorStop(0.35,'#4a2438');g.addColorStop(1,'#160d22')}
+ else{g.addColorStop(0,'#0a4d68');g.addColorStop(1,'#041e33')}
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ if(blood){x.fillStyle='rgba(255,90,90,.85)';x.beginPath();x.arc(W*0.5,64,34,0,Math.PI*2);x.fill()}
+ // bubbles + seaweed (world-anchored, cheap)
+ x.fillStyle='rgba(255,255,255,.14)';
+ for(let i=0;i<40;i++){const bx=((i*173)%WORLD.w)-cam.x,by=((i*269+simT*14*(1+i%3))%WORLD.h)-cam.y;
+  if(bx>-10&&bx<W+10&&by>-10&&by<H+10){x.beginPath();x.arc(bx,H-by,2+(i%4),0,Math.PI*2);x.fill()}}
+ x.fillStyle=blood?'#3d2b3f':'#0b6e4f';
+ for(let i=0;i<26;i++){const gx=i*(WORLD.w/25)-cam.x;if(gx<-20||gx>W+20)continue;
+  x.fillRect(gx,WORLD.h-cam.y-40-((i*37)%60),9,100)}
+ // world border
+ x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;x.strokeRect(-cam.x,-cam.y,WORLD.w,WORLD.h);
+ // food
+ x.fillStyle='#d9f99d';
+ food.forEach(f=>{const sx=f.x-cam.x,sy=f.y-cam.y;if(sx<-12||sx>W+12||sy<-12||sy>H+12)return;
+  x.beginPath();x.arc(sx,sy,f.r,0,Math.PI*2);x.fill()});
+ // ink clouds
+ clouds.forEach(cl=>{x.fillStyle='rgba(10,10,18,.55)';x.beginPath();x.arc(cl.x-cam.x,cl.y-cam.y,cl.r,0,Math.PI*2);x.fill()});
+ // rings
+ rings.forEach(r=>{x.strokeStyle=r.col;x.globalAlpha=clamp(r.t*1.6,0,1);x.lineWidth=4;
+  x.beginPath();x.arc(r.x-cam.x,r.y-cam.y,r.r,0,Math.PI*2);x.stroke();x.globalAlpha=1});
+ // bots then player
+ bots.forEach(b=>{const sx=b.x-cam.x,sy=b.y-cam.y;
+  const revealed=p.sonar>0;
+  if((sx<-90||sx>W+90||sy<-90||sy>H+90)&&!revealed)return;
+  drawAnimal(b,clamp(sx,24,W-24),clamp(sy,24,H-24))});
+ // projectiles
+ projs.forEach(pr=>{x.fillStyle=pr.kind==='lance'?'#caf0f8':'#95d5b2';
+  x.beginPath();x.arc(pr.x-cam.x,pr.y-cam.y,pr.r,0,Math.PI*2);x.fill()});
+ if(p)drawAnimal(p,p.x-cam.x,p.y-cam.y);
+ drawMini();
+}
+function drawMini(){
+ const mw=mini.width,mh=mini.height;
+ mx.fillStyle=moon.phase==='blood'?'#3d1622':'#07304a';mx.fillRect(0,0,mw,mh);
+ const sx=mw/WORLD.w,sy=mh/WORLD.h;
+ mx.fillStyle='rgba(217,249,157,.7)';
+ food.forEach((f,i)=>{if(i%3)return;mx.fillRect(f.x*sx,f.y*sy,2,2)});
+ bots.forEach(b=>{mx.fillStyle=b.tier>p.tier?'#ff3344':(b.tier<p.tier?'#80ed99':'#ffd166');
+  mx.beginPath();mx.arc(b.x*sx,b.y*sy,4,0,Math.PI*2);mx.fill()});
+ mx.fillStyle='#fff';mx.strokeStyle='#ffd166';mx.lineWidth=3;
+ mx.beginPath();mx.arc(p.x*sx,p.y*sy,6,0,Math.PI*2);mx.fill();mx.stroke();
+ mx.strokeStyle='rgba(255,255,255,.5)';mx.lineWidth=2;mx.strokeRect(cam.x*sx,cam.y*sy,W*sx,H*sy);
+}
+
+// ---------- HUD ----------
+function updateHud(force){
+ if(!p)return;
+ const a=animalOf(p);
+ document.getElementById('hpFill').style.width=clamp(p.hp/p.maxHp*100,0,100)+'%';
+ document.getElementById('hpText').textContent=Math.ceil(Math.max(0,p.hp))+' / '+Math.round(p.maxHp);
+ const cur=XP_NEED[p.tier-1],next=p.tier<6?XP_NEED[p.tier]:null;
+ document.getElementById('xpFill').style.width=(next?clamp((p.xp-cur)/(next-cur)*100,0,100):100)+'%';
+ document.getElementById('xpText').textContent=a.name+' · Tier '+p.tier+' · '+Math.floor(p.xp)+(next?' / '+next:' MAX')+' XP';
+ const sk=document.getElementById('skill');
+ sk.innerHTML=p.skillCd>0?Math.ceil(p.skillCd):a.skill.replace(' ','<br>');
+ sk.disabled=p.skillCd>0||paused;
+ document.getElementById('boost').disabled=p.boostCd>0||paused;
+ const moonEl=document.getElementById('moon');
+ if(moon.phase==='blood'){moonEl.style.display='block';
+  moonEl.innerHTML='<b>BLOOD MOON</b><br>Ends in '+Math.ceil(moon.t)+'s<br>x1.5 XP per kill · +10% health';}
+ else moonEl.style.display='none';
+ // leaderboard
+ const rows=bots.map(b=>({name:b.name,xp:Math.floor(b.xp),me:false}))
+  .concat([{name:p.name,xp:Math.floor(p.xp),me:true}])
+  .sort((u,v)=>v.xp-u.xp).slice(0,5);
+ document.getElementById('boardRows').innerHTML=rows.map((r,i)=>
+  '<div class="'+(r.me?'me':'')+'"><span>'+(i+1)+'. '+r.name+'</span><span>'+r.xp+'</span></div>').join('');
+}
+
+// ---------- overlays / input ----------
+function buildStart(){
+ const wrap=document.getElementById('startChoices');wrap.innerHTML='';
+ ANIMALS.slice(0,4).forEach((a,i)=>{
+  const btn=document.createElement('button');btn.className='choice';
+  btn.innerHTML='<div class="dot" style="background:'+a.col+'"></div><b>'+a.name+'</b><span class="sk">'+a.skill+'</span><small>'+a.desc+'</small>';
+  btn.onclick=()=>startGame(i);
+  wrap.appendChild(btn);
+ });
+}
+function buildTree(){
+ const grid=document.getElementById('treeGrid');grid.innerHTML='';
+ for(let t=1;t<=6;t++){
+  const col=document.createElement('div');col.className='tierCol';
+  col.innerHTML='<h4>Tier '+t+'</h4>';
+  ANIMALS.filter(a=>a.tier===t).forEach(a=>{
+   const node=document.createElement('div');
+   node.className='node'+(p&&animalOf(p)===a?' cur':'');
+   node.innerHTML='<b style="color:'+a.col+'">'+a.name+'</b><span class="sk">'+a.skill+'</span><br>'+a.desc+
+    (a.next.length?'<br>→ '+a.next.map(n=>ANIMALS[t*4+n].name).join(' / '):'<br>Apex');
+   col.appendChild(node);
+  });
+  grid.appendChild(col);
+ }
+}
+let treeWasPaused=true;
+document.getElementById('treeBtn').onclick=()=>{treeWasPaused=paused;paused=true;buildTree();show('treeOv')};
+document.getElementById('treeClose').onclick=()=>{hide('treeOv');paused=(!p||over||document.getElementById('evoOv').style.display==='grid')?true:treeWasPaused};
+document.getElementById('againBtn').onclick=()=>{hide('endOv');
+
+buildStart();show('startOv');paused=true};
+document.getElementById('boost').addEventListener('pointerdown',e=>{e.preventDefault();boost()});
+document.getElementById('skill').addEventListener('pointerdown',e=>{e.preventDefault();useSkill()});
+function point(e){const t=e.touches?e.touches[0]:e;if(p)target={x:t.clientX+cam.x,y:t.clientY+cam.y}}
+c.addEventListener('pointerdown',point);
+c.addEventListener('pointermove',e=>{if(e.buttons)point(e)});
+c.addEventListener('touchmove',e=>{e.preventDefault();point(e)},{passive:false});
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' ')boost();if(e.key==='e'||e.key==='E')useSkill()});
+addEventListener('keyup',e=>keys[e.key]=false);
+
+function step(t){
+ requestAnimationFrame(step);
+ const dt=Math.min(0.033,(t-last)/1000||0);last=t;
+ if(!p){ // starter screen backdrop
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a4d68');g.addColorStop(1,'#041e33');
+  x.fillStyle=g;x.fillRect(0,0,W,H);return;
+ }
+ if(!paused&&!over)update(dt);
+ draw();
+}
+
+
+buildStart();show('startOv');
+requestAnimationFrame(step);
+</script>
+<script>
+'use strict';
+// Hot update: poll version.json (never cached); if the deployed version
+// differs, reload once into the new build. No banner. A sessionStorage
+// guard stops reload loops if a deploy is still propagating.
+const APP_VERSION='20261230-proto3';
+async function checkHotUpdate(){
+ if(location.protocol==='file:')return; // bundled offline fallback
+ try{
+  const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'});
+  if(!r.ok)return;
+  const j=await r.json();
+  if(!j.version||j.version===APP_VERSION)return;
+  const key='se-hot-reload',now=Date.now();
+  try{
+   const prev=JSON.parse(sessionStorage.getItem(key)||'null');
+   if(prev&&prev.v===j.version&&now-prev.t<5*60*1000)return;
+   sessionStorage.setItem(key,JSON.stringify({v:j.version,t:now}));
+  }catch(e){}
+  location.reload();
+ }catch(e){}
+}
+setInterval(checkHotUpdate,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkHotUpdate();});
+</script></body></html>
