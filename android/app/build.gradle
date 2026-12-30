@@ -1,0 +1,32 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'com.leo2009116.sparkleevolve'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.leo2009116.sparkleevolve'
+        minSdk 24
+        targetSdk 34
+        versionCode 4
+        versionName '0.4'
+    }
+
+    signingConfigs {
+        release {
+            // Fixed signing key supplied via environment / CI secrets.
+            // The keystore and passwords are never committed to the repo.
+            storeFile file(System.getenv('SPARKLE_KEYSTORE_PATH') ?: 'missing.keystore')
+            storePassword System.getenv('SPARKLE_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('SPARKLE_KEY_ALIAS')
+            keyPassword System.getenv('SPARKLE_KEY_PASSWORD')
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+}
