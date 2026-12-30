@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Sparkle Evolve v0.4</title>
+<title>Sparkle Evolve v0.5</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:system-ui,-apple-system,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
@@ -53,7 +53,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
  <div class="bar"><i id="xpFill"></i><span id="xpText"></span></div>
 </div>
 <div id="btns"><button id="skill" class="round">SKILL</button><button id="boost" class="round">BOOST</button></div>
-<div id="ver">Sparkle Evolve v0.4 · 20261230-proto4</div>
+<div id="ver">Sparkle Evolve v0.5 · 20261230-proto5</div>
 <div id="toast"></div>
 
 <div class="overlay" id="startOv"><div class="card"><h1>Sparkle Evolve</h1><p>Pick your starter. Eat, grow, evolve. Every animal has its own skill.</p><div class="choices" id="startChoices"></div></div></div>
@@ -366,9 +366,15 @@ function drawAnimal(e,sx,sy){
  x.fillStyle=finCol;
  x.strokeStyle=(!e.isPlayer&&e.tier>p.tier)?'#ff3344':'rgba(255,255,255,.8)';
  x.lineWidth=(!e.isPlayer&&e.tier>p.tier)?4:2;
- x.beginPath();x.moveTo(-r*0.75,0);x.lineTo(-r*1.5,-r*0.65);x.lineTo(-r*1.5,r*0.65);x.closePath();x.fill();
+ // chunky icon style: tail + dorsal fin + rounded block body, thick white outline
+ x.lineWidth=3;x.strokeStyle='#fff';
+ x.beginPath();x.moveTo(-r*0.85,0);x.lineTo(-r*1.55,-r*0.62);x.quadraticCurveTo(-r*1.35,0,-r*1.55,r*0.62);x.closePath();x.fill();x.stroke();
+ x.beginPath();x.moveTo(-r*0.25,-r*0.78);x.quadraticCurveTo(r*0.05,-r*1.3,r*0.42,-r*0.8);x.closePath();x.fill();x.stroke();
+ x.beginPath();x.moveTo(-r*0.1,r*0.78);x.quadraticCurveTo(r*0.18,r*1.18,r*0.45,r*0.8);x.closePath();x.fill();x.stroke();
  x.shadowBlur=0;x.fillStyle=bodyCol;
- x.beginPath();x.ellipse(0,0,r*1.15*inflate,r*0.74*inflate,0,0,Math.PI*2);x.fill();x.stroke();
+ const bw=r*2.15*inflate,bh=r*1.5*inflate,br=r*0.42;
+ x.beginPath();x.roundRect(-bw/2,-bh/2,bw,bh,br);x.fill();
+ x.strokeStyle=(!e.isPlayer&&e.tier>p.tier)?'#ff3344':'#fff';x.lineWidth=(!e.isPlayer&&e.tier>p.tier)?5:3.5;x.stroke();
  // species features (pic per animal)
  x.fillStyle=finCol;x.strokeStyle=finCol;
  const nm=a.name;
@@ -393,9 +399,14 @@ function drawAnimal(e,sx,sy){
 
  if(e.armor>0){x.strokeStyle='#ffd166';x.lineWidth=3;x.beginPath();x.ellipse(0,0,r*1.3,r*0.9,0,0,Math.PI*2);x.stroke()}
  if(e.frenzy>0){x.strokeStyle='#ff3344';x.lineWidth=3;x.beginPath();x.ellipse(0,0,r*1.35,r*0.95,0,0,Math.PI*2);x.stroke()}
- x.fillStyle='#fff';x.beginPath();x.arc(r*0.48,-r*0.18,r*0.22,0,Math.PI*2);x.fill();
- x.fillStyle='#123';x.beginPath();x.arc(r*0.57,-r*0.18,r*0.11,0,Math.PI*2);x.fill();
- x.strokeStyle='#123';x.lineWidth=2;x.beginPath();x.arc(r*0.84,r*0.14,r*0.2,0.15,Math.PI*0.75);x.stroke();
+ x.fillStyle='#fff';
+ x.beginPath();x.ellipse(r*0.52,-r*0.34,r*0.3,r*0.17,0,0,Math.PI*2);x.fill();
+ x.beginPath();x.ellipse(r*0.52,r*0.34,r*0.3,r*0.17,0,0,Math.PI*2);x.fill();
+ x.fillStyle='#123';
+ x.beginPath();x.arc(r*0.66,-r*0.34,r*0.1,0,Math.PI*2);x.fill();
+ x.beginPath();x.arc(r*0.66,r*0.34,r*0.1,0,Math.PI*2);x.fill();
+ x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=r*0.14;x.lineCap='round';
+ x.beginPath();x.moveTo(r*0.92,-r*0.28);x.lineTo(r*0.92,r*0.28);x.stroke();
  x.restore();
  // name + tier + hp
  x.save();x.textAlign='center';x.font='700 12px system-ui';x.fillStyle='#fff';x.shadowColor='#000';x.shadowBlur=3;
@@ -545,7 +556,7 @@ requestAnimationFrame(step);
 // Hot update: poll version.json (never cached); if the deployed version
 // differs, reload once into the new build. No banner. A sessionStorage
 // guard stops reload loops if a deploy is still propagating.
-const APP_VERSION='20261230-proto4';
+const APP_VERSION='20261230-proto5';
 async function checkHotUpdate(){
  if(location.protocol==='file:')return; // bundled offline fallback
  try{
