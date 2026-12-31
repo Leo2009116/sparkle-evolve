@@ -72,7 +72,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
  <div class="bar" id="o2Bar" style="display:none"><i id="o2Fill" style="background:#38bdf8"></i><span id="o2Text">氧氣</span></div>
 </div>
 <div id="btns"><button id="skill" class="round">技能</button><button id="boost" class="round">加速</button></div>
-<div id="ver">花火進化 v3.9 · 20261231-proto65</div>
+<div id="ver">花火進化 v3.9 · 20261231-proto66</div>
 <div id="toast"></div>
 
 <div class="overlay" id="startOv"><div class="card" style="max-width:980px">
@@ -903,23 +903,10 @@ function drawAnimal(e,sx,sy){
  const wag=Math.sin(simT*(e.boostT>0?14:7)+(e.idx||0))*0.22;
  const danger=(!e.isPlayer&&p&&e.tier>p.tier);
  x.lineJoin='round';x.lineCap='round';
- let bw=r*3.1*inflate,bh=r*1.22*inflate; // proto65 realistic: longer, narrower
- if(nm0==='蝌蚪'){bw=r*1.9;bh=r*1.35} if(nm0==='北極鱈魚'){bw=r*3.2;bh=r*1.12}
- if(/Mosasaurus|Crocodile/.test(nm0)){bw=r*4.4;bh=r*0.98}
- if(/Komodo/.test(nm0)){bw=r*3.9;bh=r*1.18}
- if(/Octopus|Kraken/.test(nm0)){bw=r*2.2;bh=r*1.75}
- if(/Giant Squid/.test(nm0)){bw=r*3.0;bh=r*1.15}
- if(/Penguin/.test(nm0)){bw=r*2.9;bh=r*1.28}
- if(/Walrus/.test(nm0)){bw=r*3.0;bh=r*1.55}
- if(/Megalodon/.test(nm0)){bw=r*3.7;bh=r*1.5}
- if(/Great White|Tiger Shark|Hammerhead/.test(nm0)){bw=r*3.8;bh=r*1.28}
- if(/Dolphin|Beluga|Narwhal|Orca/.test(nm0)){bw=r*3.7;bh=r*1.18}
- if(/Blue Whale/.test(nm0)){bw=r*4.2;bh=r*1.45}
- if(/Sea Turtle/.test(nm0)){bw=r*2.7;bh=r*1.85}
- if(/Sunfish|Pufferfish/.test(nm0)){bw=r*2.3*inflate;bh=r*1.9*inflate}
- if(/Eel|Moray/.test(nm0)){bw=r*4.0;bh=r*0.8}
- if(/Barracuda|Swordfish/.test(nm0)){bw=r*3.9;bh=r*0.92}
- if(/Jellyfish/.test(nm0)){bw=r*2.0;bh=r*1.8}
+ let bw=r*2.5*inflate,bh=r*1.55*inflate;
+ if(nm0==='蝌蚪'){bw=r*2.0;bh=r*1.5} if(nm0==='北極鱈魚'){bw=r*2.8;bh=r*1.35}
+ if(/Mosasaurus/.test(nm0)){bw=r*3.6;bh=r*1.15}
+ if(/Octopus|Squid/.test(nm0)){bw=r*1.9;bh=r*1.9}
  const dark='rgba(0,0,0,.18)';
  const _fish=/小丑魚|北極鱈魚|Pufferfish|Lionfish|Eel|Stingray|Swordfish|Hammerhead|Anglerfish|Barracuda|Great White|Sunfish|Tiger Shark|Megalodon|Seahorse/.test(nm0);
  const _noTail=!_fish; // proto62: non-fish get NO fish tail/fins, own organs instead
@@ -960,20 +947,12 @@ function drawAnimal(e,sx,sy){
  // chunky rounded-rectangle body, flat colour, no outline
  x.shadowBlur=0;x.fillStyle=bodyCol;
  const rr=bh*0.42;
- const _hull=()=>{x.beginPath();
-  if(/Octopus|Kraken|Jellyfish|Sea Turtle|Sunfish|Pufferfish|Hermit/.test(nm0)){x.ellipse(0,0,bw/2,bh/2,0,0,Math.PI*2)}
-  else{x.moveTo(bw*0.52,0); // pointed snout
-   x.bezierCurveTo(bw*0.34,-bh*0.52,bw*0.05,-bh*0.56,-bw*0.22,-bh*0.4);
-   x.bezierCurveTo(-bw*0.42,-bh*0.26,-bw*0.5,-bh*0.1,-bw*0.52,0);
-   x.bezierCurveTo(-bw*0.5,bh*0.1,-bw*0.42,bh*0.26,-bw*0.22,bh*0.4);
-   x.bezierCurveTo(bw*0.05,bh*0.56,bw*0.34,bh*0.52,bw*0.52,0)}
-  x.closePath()};
- _hull();x.fill();
+ x.beginPath();x.roundRect(-bw/2,-bh/2,bw,bh,rr);x.fill();
  if(danger){x.strokeStyle='#ff3344';x.lineWidth=r*0.14;x.stroke()}
  if(_fish){x.fillStyle=dark;
- x.beginPath();x.ellipse(-bw*0.02,0,bw*0.4,bh*0.15,0,0,Math.PI*2);x.fill();
+ x.beginPath();x.roundRect(-bw*0.42,-bh*0.16,bw*0.84,bh*0.32,bh*0.16);x.fill();
  x.fillStyle='rgba(255,255,255,.16)';
- x.beginPath();x.ellipse(bw*0.28,0,bw*0.2,bh*0.34,0,0,Math.PI*2);x.fill()}
+ x.beginPath();x.roundRect(bw*0.18,-bh/2,bw*0.32,bh,[0,rr,rr,0]);x.fill()}
  // species features (pic per animal)
  x.fillStyle=finCol;x.strokeStyle=finCol;
  const nm=a.name;
@@ -983,12 +962,12 @@ function drawAnimal(e,sx,sy){
  x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=2.5;[-0.55,-0.18,0.18].forEach(o=>{x.beginPath();x.moveTo(r*o,-bh*0.4);x.quadraticCurveTo(r*(o+0.16),0,r*o,bh*0.4);x.stroke()});
  x.beginPath();x.ellipse(-bw*0.04,0,bw*0.2,bh*0.24,0,0,Math.PI*2);x.stroke();
  x.fillStyle='#57b8a2';x.beginPath();x.ellipse(bw*0.52,0,r*0.34,r*0.3,0,0,Math.PI*2);x.fill()}
- else if(/Octopus|Squid/.test(nm)){x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=r*0.2;x.lineCap='round';for(let i=0;i<5;i++){x.beginPath();x.moveTo(-r*0.7,-r*0.4+i*r*0.2);x.quadraticCurveTo(-r*1.7,-r*0.55+i*r*0.28+Math.sin(simT*6+i)*r*0.14,-r*2.25,-r*0.45+i*r*0.24);x.stroke()}}
+ else if(/Octopus|Squid/.test(nm)){x.lineWidth=r*0.16;x.lineCap='round';for(let i=0;i<5;i++){x.beginPath();x.moveTo(-r*0.7,-r*0.4+i*r*0.2);x.quadraticCurveTo(-r*1.5,-r*0.5+i*r*0.25+Math.sin(simT*6+i)*r*0.12,-r*1.8,-r*0.4+i*r*0.2);x.stroke()}}
  else if(/Narwhal|Swordfish/.test(nm)){x.beginPath();x.moveTo(r*1.05,-r*0.08);x.lineTo(r*2.1,-r*0.28);x.lineTo(r*1.05,r*0.12);x.closePath();x.fill()}
  else if(/Axolotl/.test(nm)){x.strokeStyle='#ff5d8f';x.lineCap='round';[-1,1].forEach(sd=>{for(let i=0;i<3;i++){x.lineWidth=r*0.15;x.beginPath();x.moveTo(bw*0.34,sd*bh*0.3);x.quadraticCurveTo(bw*0.32,sd*bh*(0.58+i*0.13),bw*(0.24-i*0.06),sd*bh*(0.74+i*0.11));x.stroke()}});
  x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.ellipse(bw*0.05,0,bw*0.34,bh*0.3,0,0,Math.PI*2);x.fill()}
- else if(/Crocodile|Komodo/.test(nm)){x.beginPath();x.moveTo(r*0.6,-r*0.3);x.lineTo(r*1.85,-r*0.16);x.lineTo(r*1.95,0);x.lineTo(r*1.85,r*0.16);x.lineTo(r*0.6,r*0.3);x.closePath();x.fill();x.fillStyle='rgba(0,0,0,.45)';for(let i=0;i<7;i++){[-1,1].forEach(sd=>{x.beginPath();x.moveTo(r*(-1.15+i*0.36),sd*r*0.08);x.lineTo(r*(-1.02+i*0.36),sd*r*0.3);x.lineTo(r*(-0.88+i*0.36),sd*r*0.08);x.fill()})}x.fillStyle='rgba(0,0,0,.3)';for(let i=0;i<5;i++){x.beginPath();x.arc(r*(-0.7+i*0.35),0,r*0.13,0,Math.PI*2);x.fill()}x.fillStyle='#fff';[-1,1].forEach(sd=>{for(let i=0;i<4;i++){x.beginPath();x.moveTo(r*(0.85+i*0.16),sd*r*0.2);x.lineTo(r*(0.93+i*0.16),sd*r*0.38);x.lineTo(r*(1.01+i*0.16),sd*r*0.2);x.fill()}});if(/Komodo/.test(nm)){x.strokeStyle='#e63946';x.lineWidth=3;x.beginPath();x.moveTo(r*1.5,0);x.lineTo(r*1.85,0);x.moveTo(r*1.85,0);x.lineTo(r*2.05,-r*0.16);x.moveTo(r*1.85,0);x.lineTo(r*2.05,r*0.16);x.stroke()}}
- else if(/Penguin/.test(nm)){x.fillStyle='#fff';x.beginPath();x.ellipse(r*0.18,0,r*0.95,r*0.36,0,0,Math.PI*2);x.fill();x.fillStyle='#ffb703';x.beginPath();x.moveTo(bw*0.46,-r*0.1);x.lineTo(bw*0.74,0);x.lineTo(bw*0.46,r*0.1);x.fill();[-1,1].forEach(sd=>{x.beginPath();x.ellipse(-bw*0.5,sd*bh*0.24,r*0.3,r*0.13,sd*0.35,0,Math.PI*2);x.fill()})}
+ else if(/Crocodile|Komodo/.test(nm)){x.fillRect(r*0.75,-r*0.22,r*0.75,r*0.44);x.fillStyle='rgba(0,0,0,.3)';for(let i=0;i<5;i++){x.beginPath();x.arc(r*(-0.7+i*0.35),0,r*0.13,0,Math.PI*2);x.fill()}x.fillStyle='#fff';[-1,1].forEach(sd=>{for(let i=0;i<4;i++){x.beginPath();x.moveTo(r*(0.85+i*0.16),sd*r*0.2);x.lineTo(r*(0.93+i*0.16),sd*r*0.38);x.lineTo(r*(1.01+i*0.16),sd*r*0.2);x.fill()}});if(/Komodo/.test(nm)){x.strokeStyle='#e63946';x.lineWidth=3;x.beginPath();x.moveTo(r*1.5,0);x.lineTo(r*1.85,0);x.moveTo(r*1.85,0);x.lineTo(r*2.05,-r*0.16);x.moveTo(r*1.85,0);x.lineTo(r*2.05,r*0.16);x.stroke()}}
+ else if(/Penguin/.test(nm)){x.fillStyle='#fff';x.beginPath();x.ellipse(r*0.1,0,r*0.85,r*0.5,0,0,Math.PI*2);x.fill();x.fillStyle='#ffb703';x.beginPath();x.moveTo(bw*0.44,-r*0.12);x.lineTo(bw*0.66,0);x.lineTo(bw*0.44,r*0.12);x.fill();[-1,1].forEach(sd=>{x.beginPath();x.ellipse(-bw*0.5,sd*bh*0.24,r*0.3,r*0.13,sd*0.35,0,Math.PI*2);x.fill()})}
  else if(/蝦/.test(nm)){x.strokeStyle='rgba(231,111,81,.85)';x.lineWidth=r*0.13;
  [-0.72,-0.34,0.04,0.42].forEach(o=>{x.beginPath();x.moveTo(r*o,-bh*0.44);x.quadraticCurveTo(r*(o+0.14),0,r*o,bh*0.44);x.stroke()});
  x.fillStyle=finCol;[-1,1].forEach(sd=>{x.beginPath();x.moveTo(-bw*0.42,sd*r*0.1);x.quadraticCurveTo(-bw*0.72,sd*r*0.62,-bw*0.86,sd*r*0.72);x.quadraticCurveTo(-bw*0.62,sd*r*0.22,-bw*0.42,sd*r*0.28);x.closePath();x.fill()});
@@ -1000,7 +979,7 @@ function drawAnimal(e,sx,sy){
  else if(/Beluga/.test(nm)){x.fillStyle='rgba(173,181,189,.55)';x.beginPath();x.ellipse(r*0.72,0,r*0.42,r*0.46,0,0,Math.PI*2);x.fill();x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=2.5;x.beginPath();x.arc(r*0.78,0,r*0.3,-1.1,1.1);x.stroke()}
  else if(/Whale/.test(nm)){x.strokeStyle='rgba(255,255,255,.65)';x.lineWidth=2.5;[-0.45,-0.2,0.05,0.3].forEach(o=>{x.beginPath();x.moveTo(r*o,-r*0.55);x.quadraticCurveTo(r*(o+0.18),0,r*o,r*0.55);x.stroke()});x.fillStyle=finCol;x.beginPath();x.moveTo(-r*0.95,0);x.lineTo(-r*0.55,-r*0.16);x.lineTo(-r*0.55,r*0.16);x.closePath();x.fill()}
  else if(/Eel/.test(nm)){x.strokeStyle='#fff200';x.lineWidth=2.5;x.beginPath();x.moveTo(-r*0.8,r*0.3);x.lineTo(-r*0.3,-r*0.1);x.lineTo(r*0.1,r*0.3);x.lineTo(r*0.6,-r*0.15);x.stroke()}
- else if(/小丑魚/.test(nm)){x.save();_hull();x.clip();
+ else if(/小丑魚/.test(nm)){x.save();x.beginPath();x.roundRect(-bw/2,-bh/2,bw,bh,rr);x.clip();
  [-0.62,0.02,0.62].forEach(o=>{x.fillStyle='#1e293b';x.fillRect(r*o-r*0.17,-bh/2,r*0.34,bh);x.fillStyle='#fff';x.fillRect(r*o-r*0.12,-bh/2,r*0.24,bh)});x.restore()}
  else if(/蝌蚪/.test(nm)){x.strokeStyle='rgba(163,177,138,.75)';x.lineWidth=r*0.3;x.lineCap='round';x.beginPath();x.moveTo(-bw*0.35,0);x.quadraticCurveTo(-r*1.6,Math.sin(simT*8)*r*0.32,-r*2.2,Math.sin(simT*8+1)*r*0.45);x.stroke();
  x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(bw*0.12,0,bw*0.3,bh*0.3,0,0,Math.PI*2);x.fill()}
@@ -1018,12 +997,12 @@ function drawAnimal(e,sx,sy){
  else if(/Mantis Shrimp/.test(nm)){x.fillStyle='rgba(0,0,0,.3)';[-0.7,-0.3,0.1,0.5].forEach(o=>x.fillRect(r*o,-r*0.6,r*0.14,r*1.2));x.fillStyle='#ff5964';[-1,1].forEach(sd=>{x.beginPath();x.ellipse(r*1.15,sd*r*0.45,r*0.45,r*0.28,sd*0.4,0,Math.PI*2);x.fill();x.strokeStyle=finCol;x.lineWidth=3;x.beginPath();x.moveTo(r*0.85,sd*r*0.3);x.quadraticCurveTo(r*1.5,sd*r*0.9,r*1.9,sd*r*0.75);x.stroke()})}
  else if(/Hammerhead/.test(nm)){x.fillStyle=finCol;x.beginPath();x.roundRect(r*0.75,-r*1.15,r*0.55,r*2.3,r*0.25);x.fill();x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.ellipse(r*0.45,0,r*0.6,r*0.42,0,0,Math.PI*2);x.fill();x.fillStyle='#123';[-1,1].forEach(sd=>{x.beginPath();x.arc(r*1.02,sd*r*1.02,r*0.11,0,Math.PI*2);x.fill()})}
  else if(/Anglerfish/.test(nm)){x.fillStyle='#2b2d42';x.beginPath();x.ellipse(r*0.55,0,r*0.62,r*0.62,0,0,Math.PI*2);x.fill();x.fillStyle='#fff';for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(r*1.05,i*r*0.2-r*0.08);x.lineTo(r*1.32,i*r*0.2);x.lineTo(r*1.05,i*r*0.2+r*0.08);x.fill()}x.strokeStyle=finCol;x.lineWidth=3;x.beginPath();x.moveTo(r*0.5,0);x.quadraticCurveTo(r*1.1,-r*0.7,r*1.55,-r*0.45);x.stroke();x.fillStyle='#ffe45e';x.beginPath();x.arc(r*1.62,-r*0.42,r*0.2,0,Math.PI*2);x.fill()}
- else if(/Dolphin/.test(nm)){x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.ellipse(r*0.3,0,r*0.85,r*0.24,0,0,Math.PI*2);x.fill();x.fillStyle=finCol;x.beginPath();x.moveTo(r*0.95,-r*0.13);x.lineTo(r*1.7,0);x.lineTo(r*0.95,r*0.13);x.fill();x.beginPath();x.moveTo(-r*0.35,0);x.quadraticCurveTo(r*0.05,-r*0.16,r*0.3,0);x.quadraticCurveTo(r*0.05,r*0.16,-r*0.35,0);x.fill()}
+ else if(/Dolphin/.test(nm)){x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.ellipse(r*0.15,0,r*0.95,r*0.4,0,0,Math.PI*2);x.fill();x.fillStyle=finCol;x.beginPath();x.moveTo(r*0.95,-r*0.13);x.lineTo(r*1.7,0);x.lineTo(r*0.95,r*0.13);x.fill();x.beginPath();x.moveTo(-r*0.25,0);x.lineTo(r*0.25,-r*0.18);x.lineTo(r*0.25,r*0.18);x.closePath();x.fill()}
  else if(/Moray/.test(nm)){x.fillStyle='rgba(0,0,0,.35)';[[-0.7,-0.3],[-0.25,0.32],[0.2,-0.32],[0.6,0.28]].forEach(d=>{x.beginPath();x.arc(r*d[0],r*d[1],r*0.2,0,Math.PI*2);x.fill()});x.fillStyle='#d8f3dc';x.beginPath();x.ellipse(r*0.82,0,r*0.42,r*0.4,0,0,Math.PI*2);x.fill();x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=3;x.beginPath();x.arc(r*1.05,0,r*0.28,-1.2,1.2);x.stroke()}
  else if(/Tiger Shark/.test(nm)){x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=r*0.16;[-0.75,-0.4,-0.05,0.3,0.65].forEach(o=>{x.beginPath();x.moveTo(r*o,-r*0.62);x.quadraticCurveTo(r*(o+0.18),0,r*o,r*0.62);x.stroke()});x.fillStyle='#fff';for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(r*1.15,i*r*0.17-r*0.07);x.lineTo(r*1.36,i*r*0.17);x.lineTo(r*1.15,i*r*0.17+r*0.07);x.fill()}}
- else if(/Walrus/.test(nm)){x.fillStyle='#8a5a44';[-1,1].forEach(sd=>{x.beginPath();x.ellipse(r*0.15,sd*r*0.92,r*0.55,r*0.26,sd*0.65,0,Math.PI*2);x.fill()});x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.ellipse(r*0.72,0,r*0.48,r*0.5,0,0,Math.PI*2);x.fill();x.fillStyle='#fff';[-1,1].forEach(sd=>{x.beginPath();x.moveTo(r*1.0,sd*r*0.1);x.lineTo(r*2.15,sd*r*0.26);x.lineTo(r*1.02,sd*r*0.48);x.closePath();x.fill()});x.strokeStyle='rgba(60,40,25,.7)';x.lineWidth=1.8;[-1,1].forEach(sd=>{for(let i=0;i<4;i++){x.beginPath();x.moveTo(r*1.02,sd*r*(0.12+i*0.1));x.lineTo(r*1.45,sd*r*(0.3+i*0.16));x.stroke()}})}
+ else if(/Walrus/.test(nm)){x.fillStyle='#8a5a44';[-1,1].forEach(sd=>{x.beginPath();x.ellipse(r*0.15,sd*r*0.92,r*0.55,r*0.26,sd*0.65,0,Math.PI*2);x.fill()});x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.ellipse(r*0.72,0,r*0.48,r*0.5,0,0,Math.PI*2);x.fill();x.fillStyle='#fff';[-1,1].forEach(sd=>{x.beginPath();x.moveTo(r*1.05,sd*r*0.18);x.lineTo(r*1.75,sd*r*0.34);x.lineTo(r*1.08,sd*r*0.42);x.fill()})}
  else if(/Megalodon/.test(nm)){x.fillStyle='#dee2e6';x.beginPath();x.ellipse(r*0.55,0,r*0.75,r*0.6,0,0,Math.PI*2);x.fill();x.fillStyle='#6c757d';x.beginPath();x.moveTo(-r*0.45,0);x.lineTo(r*0.3,-r*0.2);x.lineTo(r*0.3,r*0.2);x.closePath();x.fill();x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=1.5;for(let i=-3;i<=3;i++){x.beginPath();x.moveTo(r*1.18,i*r*0.15-r*0.07);x.lineTo(r*1.52,i*r*0.15);x.lineTo(r*1.18,i*r*0.15+r*0.07);x.closePath();x.fill();x.stroke()}}
- else if(/Kraken/.test(nm)){x.fillStyle=finCol;x.beginPath();x.ellipse(r*0.55,0,r*0.85,r*0.72,0,0,Math.PI*2);x.fill();x.strokeStyle=finCol;x.lineWidth=r*0.17;x.lineCap='round';for(let i=0;i<8;i++){x.beginPath();x.moveTo(-r*0.35,-r*0.7+i*r*0.2);x.quadraticCurveTo(-r*1.6,-r*0.9+i*r*0.26+Math.sin(simT*4+i)*r*0.2,-r*2.3,-r*0.75+i*r*0.22);x.stroke()}x.fillStyle='rgba(255,255,255,.4)';[[-0.2,-0.35],[0.3,0.3],[0.65,-0.25]].forEach(d=>{x.beginPath();x.arc(r*d[0],r*d[1],r*0.16,0,Math.PI*2);x.fill()})}
+ else if(/Kraken/.test(nm)){x.strokeStyle=finCol;x.lineWidth=r*0.2;x.lineCap='round';for(let i=0;i<6;i++){x.beginPath();x.moveTo(-r*0.55,-r*0.6+i*r*0.24);x.quadraticCurveTo(-r*1.5,-r*0.75+i*r*0.3+Math.sin(simT*4+i)*r*0.18,-r*2.0,-r*0.6+i*r*0.24);x.stroke()}x.fillStyle='rgba(255,255,255,.4)';[[-0.2,-0.35],[0.3,0.3],[0.65,-0.25]].forEach(d=>{x.beginPath();x.arc(r*d[0],r*d[1],r*0.16,0,Math.PI*2);x.fill()})}
  // skin pattern
  if(skin&&skin.pattern!=='none'){x.fillStyle='rgba(255,255,255,.85)';
   if(skin.pattern==='stripes'){[-0.5,0,0.5].forEach(o=>{x.beginPath();x.ellipse(r*o,0,r*0.13,r*0.62,0,0,Math.PI*2);x.fill()})}
@@ -1034,7 +1013,7 @@ function drawAnimal(e,sx,sy){
  if(e.frenzy>0){x.strokeStyle='#ff3344';x.lineWidth=3;x.beginPath();x.ellipse(0,0,r*1.35,r*0.95,0,0,Math.PI*2);x.stroke()}
  // two tiny dot eyes near front (top-down), small mouth
  x.fillStyle='#1c2430';
- [-1,1].forEach(sd=>{x.beginPath();x.arc(bw*0.36,sd*bh*0.27,r*0.065,0,Math.PI*2);x.fill()});
+ [-1,1].forEach(sd=>{x.beginPath();x.arc(bw*0.34,sd*bh*0.24,r*0.09,0,Math.PI*2);x.fill()});
  x.strokeStyle='rgba(28,36,48,.65)';x.lineWidth=r*0.07;
  x.beginPath();x.arc(bw*0.47,0,r*0.12,-1.2,1.2);x.stroke();
  x.restore();
@@ -1482,7 +1461,7 @@ requestAnimationFrame(step);
 // Hot update: poll version.json (never cached); if the deployed version
 // differs, reload once into the new build. No banner. A sessionStorage
 // guard stops reload loops if a deploy is still propagating.
-const APP_VERSION='20261231-proto65';
+const APP_VERSION='20261231-proto66';
 async function checkHotUpdate(){
  if(location.protocol==='file:')return; // bundled offline fallback
  try{
