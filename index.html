@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
  <div class="bar"><i id="xpFill"></i><span id="xpText"></span></div>
 </div>
 <div id="btns"><button id="skill" class="round">SKILL</button><button id="boost" class="round">BOOST</button></div>
-<div id="ver">花火進化 v3.9 · 20261231-proto58</div>
+<div id="ver">花火進化 v3.9 · 20261231-proto59</div>
 <div id="toast"></div>
 
 <div class="overlay" id="startOv"><div class="card" style="max-width:980px">
@@ -115,7 +115,8 @@ const CAVES_L=[
  {r:64,pts:[[1880,980],[1580,1080],[1180,980],[820,1160],[430,1040],[120,1220]]},
  {r:64,pts:[[2055,1720],[1720,1620],[1320,1780],[920,1660],[520,1820],[140,1720]]},
  {r:64,pts:[[2230,2380],[1900,2520],[1480,2380],[1040,2560],[620,2440],[180,2600]]},
- {r:50,pts:[[1310,505],[1260,720],[1180,980]]},
+ {r:50,pts:[[1310,440],[1260,720],[1180,980]]} // proto59: mouth above cliff top (~455) so T2-T6 not trapped; right auto-mirrored
+ ,
  {r:50,pts:[[1180,980],[1120,1400],[1320,1780]]},
  {r:50,pts:[[820,1160],[760,1500],[920,1660]]},
  {r:50,pts:[[1580,1080],[1650,1400],[1720,1620]]},
@@ -1037,8 +1038,9 @@ function updateHud(force){
  document.getElementById('hpFill').style.width=clamp(p.hp/p.maxHp*100,0,100)+'%';
  document.getElementById('hpText').textContent=Math.ceil(Math.max(0,p.hp))+' / '+Math.round(p.maxHp);
  const cur=XP_NEED[p.tier-1],next=p.tier<6?XP_NEED[p.tier]:null;
- document.getElementById('xpFill').style.width=(next?clamp((p.xp-cur)/(next-cur)*100,0,100):100)+'%';
- document.getElementById('xpText').textContent=a.name+' · Tier '+p.tier+' · '+Math.floor(p.xp)+(next?' / '+next:' MAX')+' XP';
+ const apex=p.tier>=6?1+Math.floor(Math.max(0,p.xp-XP_NEED[5])/500):0; // proto59 Apex Lv, HUD title/score only
+ document.getElementById('xpFill').style.width=(next?clamp((p.xp-cur)/(next-cur)*100,0,100):((p.xp-XP_NEED[5])%500)/5)+'%';
+ document.getElementById('xpText').textContent=a.name+' · Tier '+p.tier+' · '+Math.floor(p.xp)+(next?' / '+next+' XP':' XP · 👑 Apex Lv '+apex);
  const sk=document.getElementById('skill');
  sk.innerHTML=p.skillCd>0?Math.ceil(p.skillCd):a.skill.replace(' ','<br>');
  sk.disabled=p.skillCd>0||paused;
@@ -1176,7 +1178,7 @@ requestAnimationFrame(step);
 // Hot update: poll version.json (never cached); if the deployed version
 // differs, reload once into the new build. No banner. A sessionStorage
 // guard stops reload loops if a deploy is still propagating.
-const APP_VERSION='20261231-proto58';
+const APP_VERSION='20261231-proto59';
 async function checkHotUpdate(){
  if(location.protocol==='file:')return; // bundled offline fallback
  try{
