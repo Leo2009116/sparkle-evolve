@@ -29,7 +29,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
 #btns{position:fixed;right:16px;bottom:16px;z-index:6;display:flex;align-items:flex-end;gap:12px}
 .round{border-radius:50%;border:3px solid rgba(255,255,255,.9);color:#fff;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.4);touch-action:none}
 #boost{width:104px;height:104px;background:#f59e42;font-size:19px}
-#skill{width:78px;height:78px;background:#7c5cd6;font-size:12px;line-height:1.15;padding:6px}
+#skill{width:78px;height:78px;background:#7c5cd6;font-size:12px;line-height:1.15;padding:6px;position:relative;overflow:hidden}
+#skill.ready{box-shadow:0 0 0 3px #ffd166,0 0 22px #ffd166;animation:skPulse 1s infinite alternate}
+@keyframes skPulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+#skill .cdSweep{position:absolute;inset:0;border-radius:50%;pointer-events:none}
 .round:disabled{opacity:.45}
 #ver{position:fixed;left:12px;bottom:110px;font-size:11px;opacity:.85;z-index:5;text-shadow:0 1px 2px #000}
 #toast{position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:7;font-size:22px;font-weight:900;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
@@ -42,9 +45,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
 .choice:active{border-color:#ffd166}
 .choice .dot{width:52px;height:52px;border-radius:50%;margin:0 auto 8px;border:3px solid rgba(255,255,255,.8)}
 .choice b{font-size:18px;display:block}.choice .sk{color:#ffd166;font-weight:800;display:block;margin:4px 0}.choice small{opacity:.9;line-height:1.35;display:block}
-#treeGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;overflow:hidden;text-align:left;padding-bottom:6px}
+#treeOv .card{max-width:1180px;width:98vw;padding:12px}
+#treeWrap{position:relative}
+#treeLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#treeGrid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(6,1fr);gap:22px;overflow:hidden;text-align:left;padding:2px}
 .tierCol h4{margin:2px 0 6px;text-align:center;color:#7bdff2}
-.node{background:#0e3d5c;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:5px;margin-bottom:5px;font-size:10.5px;line-height:1.25}
+.node{background:rgba(14,61,92,.88);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 6px;margin-bottom:6px;font-size:10.5px;line-height:1.25;height:62px;overflow:hidden}
+.nodeIcon{display:inline-flex;width:34px;height:22px;border-radius:11px;border-radius:50%;align-items:center;justify-content:center;font-weight:900;color:#123;border:2px solid rgba(255,255,255,.85);vertical-align:-6px;margin-right:4px;font-size:12px}
+.node .skIcon svg{width:16px;height:16px;vertical-align:-3px}
+.node small{opacity:.88;display:block}
+@media(max-height:520px){.node{height:46px}.node small{display:none}#treeOv h1{font-size:20px}#treeOv p{display:none}}
 .node.cur{border-color:#ffd166;box-shadow:0 0 0 2px #ffd166 inset}
 .node b{display:block;font-size:13px}.node .sk{color:#ffd166;font-weight:700}
 .closeBtn{margin-top:12px;font-size:17px;font-weight:900;padding:12px 30px;border:0;border-radius:999px;background:#ffd166;color:#123;min-height:48px}
@@ -61,7 +71,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
  <div class="bar"><i id="xpFill"></i><span id="xpText"></span></div>
 </div>
 <div id="btns"><button id="skill" class="round">技能</button><button id="boost" class="round">加速</button></div>
-<div id="ver">花火進化 v3.9 · 20261231-proto62</div>
+<div id="ver">花火進化 v3.9 · 20261231-proto63</div>
 <div id="toast"></div>
 
 <div class="overlay" id="startOv"><div class="card" style="max-width:980px">
@@ -245,47 +255,47 @@ const XP_NEED=[0,120,320,680,1250,2100]; // cumulative XP to reach tier 1..6
 // 36 animals, 6 per tier (proto61 +12). next = indices into next tier (branching DAG, 2 choices each)
 const ANIMALS=[
 // tier 1 starters
-{name:'小丑魚',tier:1,col:'#ff9f43',skill:'Dart Dash',type:'dash',cd:5,desc:'Burst forward, brief invulnerable',next:[0,4]},
-{name:'蝌蚪',tier:1,col:'#a3b18a',skill:'Mud Camo',type:'camo',cd:9,desc:'Invisible 3s, bots lose you',next:[1,5]},
-{name:'北極鱈魚',tier:1,col:'#caf0f8',skill:'Frost Ring',type:'frost',cd:9,desc:'Slow nearby enemies 50%',next:[2,4]},
-{name:'蝦',tier:1,col:'#ffb4a2',skill:'Snap Dodge',type:'dodge',cd:5,desc:'Leap back, invulnerable',next:[3,5]},
-{name:'Seahorse',tier:1,col:'#f4d35e',skill:'Bubble Shield',type:'bubble',cd:10,desc:'Bubble blocks damage 2s',next:[4,1]},
-{name:'Hermit Crab',tier:1,col:'#ee964b',skill:'Shell Snap',type:'snap',cd:8,desc:'Snap nearby + brief guard',next:[5,0]},
+{name:'小丑魚',tier:1,col:'#ff9f43',skill:'Dart Dash',type:'dash',cd:4.5,desc:'Dash through foes, knock them',next:[0,3]},
+{name:'蝌蚪',tier:1,col:'#a3b18a',skill:'Mud Camo',type:'camo',cd:9,desc:'Vanish, cleanse, empower bite',next:[1,4]},
+{name:'北極鱈魚',tier:1,col:'#caf0f8',skill:'Frost Ring',type:'frost',cd:9,desc:'Freeze ring: slow + chill dmg',next:[2,0]},
+{name:'蝦',tier:1,col:'#ffb4a2',skill:'Snap Dodge',type:'dodge',cd:4.5,desc:'Backflip, blind nearest foe',next:[5,3]},
+{name:'Seahorse',tier:1,col:'#f4d35e',skill:'Bubble Shield',type:'bubble',cd:10,desc:'Bubble shield absorbs, then pops',next:[0,4]},
+{name:'Hermit Crab',tier:1,col:'#ee964b',skill:'Shell Snap',type:'snap',cd:7.5,desc:'Claw snap stuns + guard',next:[5,3]},
 // tier 2
-{name:'Pufferfish',tier:2,col:'#e9c46a',skill:'Spike Inflate',type:'inflate',cd:11,desc:'Half damage, reflect + poison',next:[0,4]},
-{name:'Axolotl',tier:2,col:'#ffc8dd',skill:'Regen Pulse',type:'regen',cd:12,desc:'Heal 30% over 3s',next:[1,5]},
-{name:'Penguin',tier:2,col:'#2b2d42',skill:'Ice Slide',type:'slide',cd:8,desc:'Fast slide, sharp turns',next:[2,4]},
-{name:'Octopus',tier:2,col:'#9d4edd',skill:'Ink Cloud',type:'ink',cd:10,desc:'Ink blinds chasers',next:[3,5]},
-{name:'Jellyfish',tier:2,col:'#ffafcc',skill:'Sting Drift',type:'sting',cd:10,desc:'Poison + slow nearby',next:[4,0]},
-{name:'Mantis Shrimp',tier:2,col:'#06d6a0',skill:'Punch Burst',type:'punch',cd:7,desc:'Dash punch, heavy hit',next:[5,3]},
+{name:'Pufferfish',tier:2,col:'#e9c46a',skill:'Spike Inflate',type:'inflate',cd:11,desc:'Spikes reflect + poison aura',next:[0,5]},
+{name:'Axolotl',tier:2,col:'#ffc8dd',skill:'Regen Pulse',type:'regen',cd:12,desc:'Regen + cleanse + armour',next:[4,2]},
+{name:'Penguin',tier:2,col:'#2b2d42',skill:'Ice Slide',type:'slide',cd:7.5,desc:'Ice slide knocks foes aside',next:[3,2]},
+{name:'Octopus',tier:2,col:'#9d4edd',skill:'Ink Cloud',type:'ink',cd:10,desc:'Ink cloud blinds + you vanish',next:[5,2]},
+{name:'Jellyfish',tier:2,col:'#ffafcc',skill:'Sting Drift',type:'sting',cd:10,desc:'Sting drift poisons + slows',next:[5,1]},
+{name:'Mantis Shrimp',tier:2,col:'#06d6a0',skill:'Punch Burst',type:'punch',cd:7,desc:'Punch dash stuns + knockback',next:[4,3]},
 // tier 3
-{name:'Lionfish',tier:3,col:'#e76f51',skill:'Venom Quills',type:'venom',cd:10,desc:'Poison all nearby',next:[0,4]},
-{name:'Electric Eel',tier:3,col:'#ffd60a',skill:'Shock Arc',type:'shock',cd:11,desc:'Stun nearby 1.5s',next:[1,5]},
-{name:'Stingray',tier:3,col:'#8d99ae',skill:'Sand Bury',type:'bury',cd:11,desc:'Hide, next bite x3',next:[2,4]},
-{name:'Swordfish',tier:3,col:'#48cae4',skill:'Bleed Lunge',type:'lunge',cd:8,desc:'Piercing lunge, bleed',next:[3,5]},
-{name:'Hammerhead',tier:3,col:'#6c8ebf',skill:'Hammer Sweep',type:'sweep',cd:10,desc:'Sweep AoE + knockback',next:[4,1]},
-{name:'Anglerfish',tier:3,col:'#5a189a',skill:'Lure Light',type:'lure',cd:11,desc:'Lure prey in, blind them',next:[5,2]},
+{name:'Lionfish',tier:3,col:'#e76f51',skill:'Venom Quills',type:'venom',cd:10,desc:'Venom quills stack + weaken',next:[1,5]},
+{name:'Electric Eel',tier:3,col:'#ffd60a',skill:'Shock Arc',type:'shock',cd:11,desc:'Lightning chains to 3 foes',next:[5,1]},
+{name:'Stingray',tier:3,col:'#8d99ae',skill:'Sand Bury',type:'bury',cd:11,desc:'Bury: ambush bite x3',next:[0,3]},
+{name:'Swordfish',tier:3,col:'#48cae4',skill:'Bleed Lunge',type:'lunge',cd:8,desc:'Piercing cone lunge, bleed',next:[1,4]},
+{name:'Hammerhead',tier:3,col:'#6c8ebf',skill:'Hammer Sweep',type:'sweep',cd:10,desc:'Hammer sweep knocks + slows',next:[4,3]},
+{name:'Anglerfish',tier:3,col:'#5a189a',skill:'Lure Light',type:'lure',cd:11,desc:'Lure light pulls + weakens prey',next:[2,5]},
 // tier 4
-{name:'Sea Turtle',tier:4,col:'#2a9d8f',skill:'Shell Guard',type:'guard',cd:13,desc:'70% less damage 3s',next:[0,4]},
-{name:'Barracuda',tier:4,col:'#90e0ef',skill:'Chain Bite',type:'chain',cd:7,desc:'Snap bite, kill refunds cd',next:[1,5]},
-{name:'Giant Squid',tier:4,col:'#ef476f',skill:'Tentacle Grab',type:'grab',cd:11,desc:'Pull nearest prey in',next:[2,4]},
-{name:'Beluga',tier:4,col:'#f1faee',skill:'Sonar Ping',type:'sonar',cd:10,desc:'Reveal all, prey slowed',next:[3,5]},
-{name:'Dolphin',tier:4,col:'#4cc9f0',skill:'Echo Dash',type:'echo',cd:8,desc:'Dash + echo slows prey',next:[4,0]},
-{name:'Moray Eel',tier:4,col:'#386641',skill:'Ambush Bite',type:'ambush',cd:9,desc:'Lunge bite, bleed',next:[5,3]},
+{name:'Sea Turtle',tier:4,col:'#2a9d8f',skill:'Shell Guard',type:'guard',cd:13,desc:'Shell guard + shield pulse',next:[5,3]},
+{name:'Barracuda',tier:4,col:'#90e0ef',skill:'Chain Bite',type:'chain',cd:7,desc:'Chain bite, kill refunds cd',next:[4,0]},
+{name:'Giant Squid',tier:4,col:'#ef476f',skill:'Tentacle Grab',type:'grab',cd:11,desc:'Tentacles pull + stun prey',next:[2,3]},
+{name:'Beluga',tier:4,col:'#f1faee',skill:'Sonar Ping',type:'sonar',cd:10,desc:'Sonar marks + slows all prey',next:[2,5]},
+{name:'Dolphin',tier:4,col:'#4cc9f0',skill:'Echo Dash',type:'echo',cd:8,desc:'Echo dash slows + reveals',next:[5,2]},
+{name:'Moray Eel',tier:4,col:'#386641',skill:'Ambush Bite',type:'ambush',cd:9,desc:'Ambush bite, then vanish',next:[1,4]},
 // tier 5
-{name:'Great White',tier:5,col:'#adb5bd',skill:'Blood Frenzy',type:'frenzy',cd:14,desc:'+Speed +damage 5s',next:[0,4]},
-{name:'Crocodile',tier:5,col:'#588157',skill:'Death Roll',type:'roll',cd:12,desc:'Spin AoE heavy damage',next:[1,5]},
-{name:'Narwhal',tier:5,col:'#b8f2e6',skill:'Ice Lance',type:'lance',cd:8,desc:'Shoot slowing lance',next:[2,4]},
-{name:'Sunfish',tier:5,col:'#f4a261',skill:'Sun Heal',type:'heal',cd:15,desc:'Heal 40%, cleanse poison',next:[3,5]},
-{name:'Tiger Shark',tier:5,col:'#bc6c25',skill:'Riptide Spin',type:'riptide',cd:12,desc:'Pull in + spin damage',next:[4,1]},
-{name:'Walrus',tier:5,col:'#b08968',skill:'Tusk Slam',type:'slam',cd:12,desc:'Slam AoE, stun nearby',next:[5,2]},
+{name:'Great White',tier:5,col:'#adb5bd',skill:'Blood Frenzy',type:'frenzy',cd:14,desc:'Frenzy: speed, dmg, lifesteal',next:[4,3]},
+{name:'Crocodile',tier:5,col:'#588157',skill:'Death Roll',type:'roll',cd:12,desc:'Death roll spin + armour',next:[1,3]},
+{name:'Narwhal',tier:5,col:'#b8f2e6',skill:'Ice Lance',type:'lance',cd:7.5,desc:'Piercing ice lance slows',next:[5,0]},
+{name:'Sunfish',tier:5,col:'#f4a261',skill:'Sun Heal',type:'heal',cd:15,desc:'Heal, cleanse + shield',next:[5,2]},
+{name:'Tiger Shark',tier:5,col:'#bc6c25',skill:'Riptide Spin',type:'riptide',cd:12,desc:'Riptide pulls + spins foes',next:[4,3]},
+{name:'Walrus',tier:5,col:'#b08968',skill:'Tusk Slam',type:'slam',cd:12,desc:'Tusk slam stuns + knockback',next:[0,2]},
 // tier 6
-{name:'Orca',tier:6,col:'#212529',skill:'Grab & Throw',type:'throw',cd:12,desc:'Grab nearest, hurl it',next:[]},
-{name:'Komodo Dragon',tier:6,col:'#6a994e',skill:'Venom Spit',type:'spit',cd:9,desc:'Ranged stacking venom',next:[]},
-{name:'Blue Whale',tier:6,col:'#277da1',skill:'Vortex Song',type:'vortex',cd:14,desc:'Pull prey, push predators',next:[]},
-{name:'Mosasaurus',tier:6,col:'#7209b7',skill:'Apex Roar',type:'roar',cd:15,desc:'Fear all nearby, they flee',next:[]},
-{name:'Megalodon',tier:6,col:'#495057',skill:'Devour',type:'devour',cd:13,desc:'Huge bite, heal on hit',next:[]},
-{name:'Kraken',tier:6,col:'#3a0ca3',skill:'Maelstrom',type:'maelstrom',cd:15,desc:'Giant vortex + stun',next:[]}
+{name:'Orca',tier:6,col:'#212529',skill:'Grab & Throw',type:'throw',cd:12,desc:'Grab prey and hurl it',next:[]},
+{name:'Komodo Dragon',tier:6,col:'#6a994e',skill:'Venom Spit',type:'spit',cd:8.5,desc:'Venom spit splashes + stacks',next:[]},
+{name:'Blue Whale',tier:6,col:'#277da1',skill:'Vortex Song',type:'vortex',cd:14,desc:'Song pulls prey, pushes hunters',next:[]},
+{name:'Mosasaurus',tier:6,col:'#7209b7',skill:'Apex Roar',type:'roar',cd:15,desc:'Roar fears + weakens foes',next:[]},
+{name:'Megalodon',tier:6,col:'#495057',skill:'Devour',type:'devour',cd:13,desc:'Devour: execute + heal',next:[]},
+{name:'Kraken',tier:6,col:'#3a0ca3',skill:'Maelstrom',type:'maelstrom',cd:15,desc:'Maelstrom vortex + stun',next:[]}
 ];
 const BOT_NAMES=['wompys','Easton2013','logan17','ruby','dat17512','Mako','Puff','Nori','Kaito','Bubbles','Sardine','Tempest','Miso','Guppy'];
 const SKINS=[
@@ -318,7 +328,7 @@ function makeEntity(name,tier,idx,isPlayer){
  const hp=maxHpOf(tier);
  return {name,tier,idx,isPlayer:!!isPlayer,x:WORLD.w/2,y:950,vx:0,vy:0,face:1,ang:0,trail:[],
   hp,maxHp:hp,xp:isPlayer?0:Math.floor(rnd(0,XP_NEED[Math.min(5,tier)]+200)),biteCd:0,hurtCd:0,
-  skillCd:0,boostCd:0,boostT:0,invuln:0,camo:0,armor:0,armorVal:0,regen:0,slide:0,bury:0,ambush:false,
+  skillCd:0,boostCd:0,boostT:0,invuln:0,camo:0,armor:0,armorVal:0,regen:0,slide:0,bury:0,ambush:false,shieldHp:0,vuln:0,empower:0,poisonStacks:0,ccImmune:0,skillThink:rnd(0.5,2),
   frenzy:0,sonar:0,stun:0,slow:0,poison:0,poisonDps:0,bleed:0,fear:0,blind:0,wander:rnd(0,6.28),wt:0,dead:false};
 }
 function spawnFood(){let pt=waterPoint(16);
@@ -333,7 +343,7 @@ function spawnBot(nearTier){
  const tier=clamp(Math.round(nearTier+rnd(-1.6,1.6)),1,6);
  const b=makeEntity(BOT_NAMES[Math.floor(Math.random()*BOT_NAMES.length)]+Math.floor(rnd(2,99)),tier,Math.floor(rnd(0,6)),false);
  b.depthBand=tier<=2?[260,1450]:tier<=4?[700,2250]:[1500,3050];
- b.personality=['bold','shy','greedy'][Math.floor(rnd(0,3))];
+ b.personality=['bold','shy','greedy'][Math.floor(rnd(0,3))];b.skillCd=rnd(4,10);
  b.aiState='patrol';b.aiTarget=null;b.thinkT=rnd(0,0.3);b.danger=null;b.hunger=rnd(0.3,0.7);
  for(let i=0;i<40;i++){const pt=waterPoint(64);b.x=pt.x;b.y=pt.y;
   if(pt.y>=b.depthBand[0]&&pt.y<=b.depthBand[1]&&(!p||dist(b,p)>560))break}
@@ -342,7 +352,7 @@ function spawnBot(nearTier){
 function startGame(starterIdx){
  p=makeEntity('ktw037',1,starterIdx,true);
  p.x=WORLD.w/2;p.y=950;target={x:p.x,y:p.y};
- bots=[];food=[];projs=[];clouds=[];over=false;simT=0;moon={phase:'wait',t:45};
+ bots=[];food=[];projs=[];clouds=[];rings=[];particles=[];floaters=[];botCastGate=0;over=false;simT=0;moon={phase:'wait',t:45};
  for(let i=0;i<14;i++)spawnBot(1+i%4);
  for(let i=0;i<110;i++)spawnFood();
  hide('startOv');hide('endOv');setHudVisible(true);paused=false;document.getElementById('stopBtn').textContent='⏸ 停止';toast(zh(animalOf(p).name)+' · '+zh(animalOf(p).skill));
@@ -386,17 +396,30 @@ function evolveTo(nIdx){
  updateHud(true);checkEvolve();
 }
 
-// ---------- skills (generic engine) ----------
-function nearby(e,r){return bots.filter(b=>!b.dead&&dist(e,b)<r)}
+// ---------- skills (proto63: every species distinct, bots cast too) ----------
+let rings=[],particles=[],floaters=[],botCastGate=0;
+function foesOf(e,r){return [p,...bots].filter(o=>o&&o!==e&&!o.dead&&dist(e,o)<r)}
+function nearestFoe(e,r){let best=null,bd=r;foesOf(e,r).forEach(o=>{const d=dist(e,o);if(d<bd){bd=d;best=o}});return best}
+function nearby(e,r){return foesOf(e,r)}
+function burst(e,col,n,kind,spd){ // particle budget capped (aux advice)
+ for(let i=0;i<n&&particles.length<260;i++){const a=rnd(0,6.283),v=rnd(spd*0.3,spd);
+  particles.push({x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,t:rnd(0.35,0.8),dur:0.8,col,kind,size:rnd(2.5,6)})}}
+const SKILL_FX={dash:['#ffb703','line'],dodge:['#ffb4a2','line'],camo:['#a3b18a','leaf'],frost:['#caf0f8','snow'],bubble:['#caf0f8','bubble'],snap:['#ee964b','shard'],inflate:['#e9c46a','shard'],regen:['#ffc8dd','heart'],slide:['#90e0ef','snow'],ink:['#9d4edd','blob'],sting:['#ffafcc','drop'],punch:['#06d6a0','star'],venom:['#95d5b2','drop'],shock:['#ffd60a','bolt'],bury:['#b08968','blob'],lunge:['#48cae4','line'],sweep:['#6c8ebf','line'],lure:['#ffe45e','star'],guard:['#2a9d8f','shard'],chain:['#90e0ef','star'],grab:['#ef476f','blob'],sonar:['#90e0ef','bubble'],echo:['#4cc9f0','bubble'],ambush:['#95d5b2','leaf'],frenzy:['#ff3344','star'],roll:['#a3b18a','line'],lance:['#caf0f8','shard'],heal:['#ffd166','heart'],riptide:['#f4a261','bubble'],slam:['#b08968','shard'],throw:['#a7c957','star'],spit:['#95d5b2','drop'],vortex:['#48cae4','bubble'],roar:['#c77dff','star'],devour:['#ff3344','shard'],maelstrom:['#7209b7','bubble']};
 function damage(targetE,amount,src){
  if(targetE.isPlayer&&adminGod)return;
  if(targetE.dead||targetE.invuln>0)return;
  let amt=amount;
- if(targetE.armor>0)amt*= (1-clamp(targetE.armorVal,0,0.8));
+ if(targetE.vuln>0)amt*=1.25; // vulnerable mark, capped single multiplier
+ if(targetE.armor>0)amt*=(1-clamp(targetE.armorVal,0,0.8));
+ if(targetE.shieldHp>0){const absorbed=Math.min(targetE.shieldHp,amt);targetE.shieldHp-=absorbed;amt-=absorbed;
+  if(targetE.shieldHp<=0&&animalOf(targetE).type==='bubble'){ // bubble pop knockback
+   foesOf(targetE,180).forEach(o=>{const d=dist(targetE,o)||1;o.vx+=(o.x-targetE.x)/d*420;o.vy+=(o.y-targetE.y)/d*420;o.slow=Math.max(o.slow,1)});
+   ringFx(targetE,'#caf0f8','guard',180,0.4)}}
  targetE.hp-=amt;targetE.hurtCd=0.25;
- if(targetE.isPlayer&&targetE.armor>0&&animalOf(targetE).type==='inflate'&&src&&!src.isPlayer){
-   src.hp-=amount*0.6;src.poison=Math.max(src.poison,3);src.poisonDps=Math.max(src.poisonDps,8);
- }
+ if(src&&src.frenzy>0&&amt>0)src.hp=Math.min(src.maxHp,src.hp+amt*0.2); // lifesteal
+ if(targetE.armor>0&&animalOf(targetE).type==='inflate'&&src&&src!==targetE){
+   src.hp-=amount*0.5;src.poison=Math.max(src.poison,3);src.poisonDps=Math.max(src.poisonDps,8);
+   if(src.hp<=0)kill(src,targetE)}
  if(targetE.hp<=0)kill(targetE,src);
 }
 function kill(e,src){
@@ -406,60 +429,114 @@ function kill(e,src){
    gainXp(Math.round(40+e.tier*45));
    if(animalOf(p).type==='chain')p.skillCd=Math.min(p.skillCd,1);
    toast('食咗 '+e.name+'（第 '+e.tier+' 階）');
- }else if(src){src.xp+=40+e.tier*45}
+ }else if(src){src.xp+=40+e.tier*45;
+   if(animalOf(src).type==='chain')src.skillCd=Math.min(src.skillCd,1.5)}
 }
 function gainXp(n){
  if(moon.phase==='blood')n=Math.round(n*1.5);
  p.xp+=n;checkEvolve();
 }
+function castSkill(e){
+ if(!e||e.dead||e.skillCd>0||e.stun>0)return false;
+ const a=animalOf(e);
+ e.skillCd=a.cd*(e.isPlayer?1:1.4); // bots cast slower
+ const mul=e.isPlayer?1:0.65; // bot skill damage vs anyone scaled (fairness)
+ const bite=biteOf(e.tier)*mul;
+ const spd=Math.hypot(e.vx,e.vy),ang=spd>30?Math.atan2(e.vy,e.vx):(e.face>=0?0:Math.PI);
+ const dirx=Math.cos(ang)>=0?1:-1;
+ const knock=(o,force)=>{const d=dist(e,o)||1;o.vx+=(o.x-e.x)/d*force;o.vy+=(o.y-e.y)/d*force};
+ switch(a.type){
+  case 'dash':e.vx=Math.cos(ang)*920;e.vy=Math.sin(ang)*920;e.invuln=Math.max(e.invuln,0.5);
+   foesOf(e,150).forEach(o=>{damage(o,bite*0.8,e);knock(o,380);if(e.isPlayer&&o.tier<=e.tier)gainXp(6)});break;
+  case 'dodge':e.vx=-Math.cos(ang)*840;e.vy=-Math.sin(ang)*840;e.invuln=Math.max(e.invuln,0.7);
+   {const t=nearestFoe(e,340);if(t)t.blind=Math.max(t.blind,1.6)}clouds.push({x:e.x,y:e.y,r:120,t:2.5,owner:e,kind:'ink'});e.camo=Math.max(e.camo,0.9);break;
+  case 'camo':e.camo=3;e.slow=0;e.empower=4;e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.06);ringFx(e,'#a3b18a','camo',120,0.5);break;
+  case 'frost':foesOf(e,250).forEach(o=>{o.slow=Math.max(o.slow,2.8);damage(o,bite*0.55,e);
+   if(dist(e,o)<130)o.stun=Math.max(o.stun,0.7)});ringFx(e,'#caf0f8','frost',250,0.55);break;
+  case 'bubble':e.shieldHp=Math.max(e.shieldHp,e.maxHp*0.22);e.poison=0;e.bleed=0;ringFx(e,'#caf0f8','guard',120,0.5);break;
+  case 'snap':foesOf(e,180).forEach(o=>{damage(o,bite*1.25,e);o.stun=Math.max(o.stun,0.7);knock(o,300)});
+   e.armor=1.6;e.armorVal=0.5;ringFx(e,'#ee964b','spike',180,0.4);break;
+  case 'inflate':e.armor=3.2;e.armorVal=0.55;
+   foesOf(e,190).forEach(o=>{o.poison=Math.max(o.poison,3);o.poisonDps=Math.max(o.poisonDps,9);knock(o,260)});
+   ringFx(e,'#e9c46a','spike',150,0.45);break;
+  case 'regen':e.regen=3;e.poison=0;e.bleed=0;e.slow=0;e.armor=Math.max(e.armor,2);e.armorVal=Math.max(e.armorVal,0.3);
+   ringFx(e,'#ffc8dd','heal',120,0.6);break;
+  case 'slide':e.slide=2.4;e.boostT=Math.max(e.boostT,1.3);e.invuln=Math.max(e.invuln,0.35);
+   foesOf(e,170).forEach(o=>{damage(o,bite*0.7,e);knock(o,460)});break;
+  case 'ink':ringFx(e,'#9d4edd','ink',300,0.6);clouds.push({x:e.x,y:e.y,r:270,t:6,owner:e,kind:'ink'});
+   e.camo=Math.max(e.camo,2.5);foesOf(e,300).forEach(o=>{o.blind=Math.max(o.blind,3);o.slow=Math.max(o.slow,1.5)});break;
+  case 'venom':foesOf(e,240).forEach(o=>{o.poison=Math.max(o.poison,4.5);o.poisonStacks=Math.min(5,(o.poisonStacks||0)+2);o.poisonDps=6+o.poisonStacks*7;o.vuln=Math.max(o.vuln,3)});
+   ringFx(e,'#95d5b2','venom',240,0.55);break;
+  case 'shock':{let from=e,hit=new Set(),dmg=bite*1.1;
+   for(let i=0;i<3;i++){let best=null,bd=300;
+    foesOf(from,300).forEach(o=>{if(o!==e&&!hit.has(o)&&dist(from,o)<bd){bd=dist(from,o);best=o}});
+    if(!best)break;hit.add(best);best.stun=Math.max(best.stun,1.2);damage(best,dmg,e);
+    particles.push({x:(from.x+best.x)/2,y:(from.y+best.y)/2,vx:0,vy:0,t:0.3,dur:0.3,col:'#ffd60a',kind:'bolt',size:14});
+    from=best;dmg*=0.65}
+   ringFx(e,'#ffd60a','shock',260,0.4);break}
+  case 'bury':e.bury=3;e.camo=Math.max(e.camo,3);e.ambush=true;e.empower=5;
+   e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.05);ringFx(e,'#b08968','ink',130,0.5);break;
+  case 'lunge':e.vx=Math.cos(ang)*1000;e.vy=Math.sin(ang)*1000;
+   foesOf(e,300).forEach(o=>{const oa=Math.atan2(o.y-e.y,o.x-e.x);
+    let da=Math.abs(oa-ang);if(da>Math.PI)da=2*Math.PI-da;
+    if(da<0.65){o.bleed=Math.max(o.bleed,4);damage(o,bite*1.5,e)}});break;
+  case 'guard':e.armor=3.2;e.armorVal=0.7;e.ccImmune=3.2;e.stun=0;e.shieldHp=Math.max(e.shieldHp,e.maxHp*0.15);
+   foesOf(e,200).forEach(o=>knock(o,420));ringFx(e,'#2a9d8f','guard',150,0.5);break;
+  case 'chain':{const t=nearestFoe(e,340);if(t){e.x+=(t.x-e.x)*0.6;e.y+=(t.y-e.y)*0.6;t.vuln=Math.max(t.vuln,2.5);damage(t,bite*1.8,e)}break}
+  case 'grab':{const t=nearestFoe(e,400);if(t){t.x=e.x+dirx*64;t.y=e.y;t.stun=Math.max(t.stun,1);t.slow=Math.max(t.slow,1.5);damage(t,bite*1.1,e)}break}
+  case 'sonar':e.sonar=4.5;foesOf(e,720).forEach(o=>{o.slow=Math.max(o.slow,1.6);o.vuln=Math.max(o.vuln,3)});
+   ringFx(e,'#90e0ef','sonar',720,0.7);break;
+  case 'frenzy':e.frenzy=5;e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.05);ringFx(e,'#ff3344','frenzy',160,0.5);break;
+  case 'roll':e.armor=Math.max(e.armor,1.2);e.armorVal=Math.max(e.armorVal,0.4);
+   foesOf(e,210).forEach(o=>{damage(o,bite*2.1,e);knock(o,520)});ringFx(e,'#588157','roll',210,0.45);break;
+  case 'lance':projs.push({x:e.x,y:e.y,vx:Math.cos(ang)*820,vy:Math.sin(ang)*820,r:9,t:1.15,kind:'lance',dmg:bite*1.5,src:e,pierce:2,hit:[]});break;
+  case 'heal':e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.38);e.poison=0;e.bleed=0;e.slow=0;
+   e.shieldHp=Math.max(e.shieldHp,e.maxHp*0.12);ringFx(e,'#ffd166','heal',140,0.6);break;
+  case 'throw':{const t=nearestFoe(e,360);if(t){damage(t,bite*1.6,e);t.vx=dirx*950;t.vy=-300;t.stun=Math.max(t.stun,1.3)}break}
+  case 'spit':projs.push({x:e.x,y:e.y,vx:Math.cos(ang)*680,vy:Math.sin(ang)*680,r:11,t:1.35,kind:'spit',dmg:bite,src:e,pierce:0,hit:[]});break;
+  case 'vortex':foesOf(e,540).forEach(o=>{const d=dist(e,o)||1,s=(o.tier<=e.tier?1:-1)*460*(1-d/540);
+    o.vx+=(e.x-o.x)/d*s;o.vy+=(e.y-o.y)/d*s;if(o.tier<=e.tier)o.slow=Math.max(o.slow,1.2)});
+   ringFx(e,'#277da1','vortex',540,0.6);break;
+  case 'roar':foesOf(e,480).forEach(o=>{o.fear=Math.max(o.fear,3);o.vuln=Math.max(o.vuln,3);damage(o,bite*0.5,e)});
+   ringFx(e,'#c77dff','roar',480,0.55);break;
+  case 'sting':foesOf(e,240).forEach(o=>{o.poison=Math.max(o.poison,3.5);o.poisonDps=Math.max(o.poisonDps,11);
+    o.slow=Math.max(o.slow,2.2);if(dist(e,o)<140)o.stun=Math.max(o.stun,0.6)});ringFx(e,'#ffafcc','venom',240,0.55);break;
+  case 'punch':e.vx=Math.cos(ang)*980;e.vy=Math.sin(ang)*980;
+   foesOf(e,200).forEach(o=>{damage(o,bite*1.7,e);o.stun=Math.max(o.stun,0.8);knock(o,620)});
+   ringFx(e,'#06d6a0','shock',200,0.4);break;
+  case 'sweep':foesOf(e,260).forEach(o=>{damage(o,bite*1.5,e);o.slow=Math.max(o.slow,1.4);knock(o,560)});
+   ringFx(e,'#6c8ebf','roll',260,0.45);break;
+  case 'lure':foesOf(e,440).forEach(o=>{const d=dist(e,o)||1;
+    if(o.tier<=e.tier){o.vx+=(e.x-o.x)/d*420;o.vy+=(e.y-o.y)/d*420}
+    o.blind=Math.max(o.blind,2);o.vuln=Math.max(o.vuln,3)});ringFx(e,'#ffe45e','sonar',440,0.6);break;
+  case 'echo':e.vx=Math.cos(ang)*940;e.vy=Math.sin(ang)*940;e.sonar=Math.max(e.sonar,3);
+   foesOf(e,400).forEach(o=>{o.slow=Math.max(o.slow,1.8);o.vuln=Math.max(o.vuln,2.5)});
+   ringFx(e,'#4cc9f0','sonar',400,0.5);break;
+  case 'ambush':{const t=nearestFoe(e,380);if(t){e.x+=(t.x-e.x)*0.72;e.y+=(t.y-e.y)*0.72;
+    t.bleed=Math.max(t.bleed,4.5);damage(t,bite*1.9,e)}e.camo=Math.max(e.camo,1.4);
+   ringFx(e,'#386641','camo',190,0.4);break}
+  case 'riptide':foesOf(e,400).forEach(o=>{const d=dist(e,o)||1;o.vx+=(e.x-o.x)/d*500;o.vy+=(e.y-o.y)/d*500;
+    o.slow=Math.max(o.slow,1.2);if(d<240)damage(o,bite*1.4,e)});ringFx(e,'#bc6c25','vortex',400,0.55);break;
+  case 'slam':foesOf(e,280).forEach(o=>{damage(o,bite*1.6,e);o.stun=Math.max(o.stun,1.1);knock(o,480)});
+   ringFx(e,'#b08968','spike',280,0.45);break;
+  case 'devour':{const t=nearestFoe(e,360);if(t){const exec=t.hp<t.maxHp*0.18&&!t.isPlayer;
+    damage(t,bite*(exec?4.2:2.8),e);e.hp=Math.min(e.maxHp,e.hp+e.maxHp*(exec?0.2:0.13))}
+   ringFx(e,'#ff3344','frenzy',230,0.5);break}
+  case 'maelstrom':foesOf(e,580).forEach(o=>{const d=dist(e,o)||1;o.vx+=(e.x-o.x)/d*600;o.vy+=(e.y-o.y)/d*600;
+    o.stun=Math.max(o.stun,0.9);o.slow=Math.max(o.slow,1.5);o.skillCd=Math.max(o.skillCd,2.5);if(d<280)damage(o,bite*1.5,e)});
+   ringFx(e,'#3a0ca3','vortex',580,0.65);break;
+ }
+ const fx=SKILL_FX[a.type]||['#fff','star'];
+ burst(e,fx[0],e.isPlayer?22:13,fx[1],260);
+ if(e.isPlayer||dist(e,p)<760)floaters.push({x:e.x,y:e.y-radiusOf(e.tier)-30-floaters.length*18,t:1.1,text:zh(a.skill),col:fx[0]});
+ return true;
+}
 function useSkill(){
  if(!p||paused||over||p.skillCd>0)return;
- const a=animalOf(p);p.skillCd=a.cd;
- const dirx=p.face,ang=Math.atan2(p.vy,p.vx)||(dirx>0?0:Math.PI);
- switch(a.type){
-  case 'dash':p.vx=Math.cos(ang)*900;p.vy=Math.sin(ang)*900;p.invuln=Math.max(p.invuln,0.5);break;
-  case 'dodge':p.vx=-Math.cos(ang)*820;p.vy=-Math.sin(ang)*820;p.invuln=Math.max(p.invuln,0.7);break;
-  case 'camo':p.camo=3;ringFx(p,'#a3b18a','camo',110,0.5);break;
-  case 'frost':nearby(p,240).forEach(b=>b.slow=Math.max(b.slow,2.5));ringFx(p,'#caf0f8','frost',240,0.5);break;
-  case 'inflate':p.armor=3;p.armorVal=0.5;ringFx(p,'#e9c46a','spike',120,0.45);break;
-  case 'regen':p.regen=3;ringFx(p,'#ffc8dd','heal',110,0.6);break;
-  case 'slide':p.slide=2.2;p.boostT=Math.max(p.boostT,1.2);break;
-  case 'ink':ringFx(p,'#9d4edd','ink',260,0.55);clouds.push({x:p.x,y:p.y,r:130,t:3.5});nearby(p,260).forEach(b=>b.blind=Math.max(b.blind,3));break;
-  case 'venom':nearby(p,230).forEach(b=>{b.poison=Math.max(b.poison,4);b.poisonDps=Math.max(b.poisonDps,14)});ringFx(p,'#95d5b2','venom',230,0.55);break;
-  case 'shock':nearby(p,240).forEach(b=>{b.stun=Math.max(b.stun,1.5);damage(b,30,p)});ringFx(p,'#ffd60a','shock',240,0.4);break;
-  case 'bury':p.bury=3;p.camo=Math.max(p.camo,3);p.ambush=true;break;
-  case 'lunge':p.vx=Math.cos(ang)*980;p.vy=Math.sin(ang)*980;nearby(p,200).forEach(b=>{b.bleed=Math.max(b.bleed,4);damage(b,biteOf(p.tier)*1.4,p)});break;
-  case 'guard':p.armor=3;p.armorVal=0.7;ringFx(p,'#2a9d8f','guard',120,0.5);break;
-  case 'chain':{const t=nearestBot(320);if(t){p.x+=(t.x-p.x)*0.55;p.y+=(t.y-p.y)*0.55;damage(t,biteOf(p.tier)*1.8,p)}break}
-  case 'grab':{const t=nearestBot(380);if(t){t.x=p.x+dirx*60;t.y=p.y;t.stun=Math.max(t.stun,0.8);damage(t,biteOf(p.tier),p)}break}
-  case 'sonar':p.sonar=4;nearby(p,700).forEach(b=>b.slow=Math.max(b.slow,1.5));ringFx(p,'#90e0ef','sonar',700,0.7);break;
-  case 'frenzy':p.frenzy=5;ringFx(p,'#ff3344','frenzy',150,0.5);break;
-  case 'roll':nearby(p,190).forEach(b=>damage(b,biteOf(p.tier)*2.2,p));ringFx(p,'#588157','roll',190,0.45);break;
-  case 'lance':projs.push({x:p.x,y:p.y,vx:Math.cos(ang)*760,vy:Math.sin(ang)*760,r:9,t:1.1,kind:'lance',dmg:biteOf(p.tier)*1.5});break;
-  case 'heal':p.hp=Math.min(p.maxHp,p.hp+p.maxHp*0.4);p.poison=0;p.bleed=0;ringFx(p,'#ffd166','heal',130,0.6);break;
-  case 'throw':{const t=nearestBot(340);if(t){damage(t,biteOf(p.tier)*1.6,p);t.vx=dirx*900;t.vy=-260;t.stun=Math.max(t.stun,1.2)}break}
-  case 'spit':projs.push({x:p.x,y:p.y,vx:Math.cos(ang)*640,vy:Math.sin(ang)*640,r:11,t:1.3,kind:'spit',dmg:biteOf(p.tier)});break;
-  case 'vortex':bots.forEach(b=>{if(b.dead)return;const d=dist(p,b);if(d<520){const s=(b.tier<=p.tier?1:-1)*420*(1-d/520);b.vx+=(p.x-b.x)/(d||1)*s;b.vy+=(p.y-b.y)/(d||1)*s}});ringFx(p,'#277da1','vortex',520,0.6);break;
-  case 'roar':nearby(p,460).forEach(b=>{b.fear=Math.max(b.fear,3);b.stun=Math.max(b.stun,0.4)});ringFx(p,'#c77dff','roar',460,0.55);break;
-  case 'bubble':p.armor=2;p.armorVal=0.8;p.invuln=Math.max(p.invuln,0.4);ringFx(p,'#caf0f8','guard',110,0.5);break;
-  case 'snap':nearby(p,170).forEach(b=>damage(b,biteOf(p.tier)*1.2,p));p.armor=1.5;p.armorVal=0.5;ringFx(p,'#ee964b','spike',170,0.4);break;
-  case 'sting':nearby(p,230).forEach(b=>{b.poison=Math.max(b.poison,3);b.poisonDps=Math.max(b.poisonDps,10);b.slow=Math.max(b.slow,2)});ringFx(p,'#ffafcc','venom',230,0.55);break;
-  case 'punch':p.vx=Math.cos(ang)*950;p.vy=Math.sin(ang)*950;nearby(p,190).forEach(b=>damage(b,biteOf(p.tier)*1.7,p));ringFx(p,'#06d6a0','shock',190,0.4);break;
-  case 'sweep':nearby(p,240).forEach(b=>{damage(b,biteOf(p.tier)*1.5,p);const d=dist(p,b)||1;b.vx+=(b.x-p.x)/d*520;b.vy+=(b.y-p.y)/d*520});ringFx(p,'#6c8ebf','roll',240,0.45);break;
-  case 'lure':nearby(p,420).forEach(b=>{if(b.tier<=p.tier){const d=dist(p,b)||1;b.vx+=(p.x-b.x)/d*380;b.vy+=(p.y-b.y)/d*380}b.blind=Math.max(b.blind,2)});ringFx(p,'#ffe45e','sonar',420,0.6);break;
-  case 'echo':p.vx=Math.cos(ang)*920;p.vy=Math.sin(ang)*920;p.sonar=Math.max(p.sonar,2.5);nearby(p,380).forEach(b=>b.slow=Math.max(b.slow,1.5));ringFx(p,'#4cc9f0','sonar',380,0.5);break;
-  case 'ambush':{const t=nearestBot(360);if(t){p.x+=(t.x-p.x)*0.7;p.y+=(t.y-p.y)*0.7;t.bleed=Math.max(t.bleed,4);damage(t,biteOf(p.tier)*1.9,p)}ringFx(p,'#386641','roll',180,0.4);break}
-  case 'riptide':nearby(p,380).forEach(b=>{const d=dist(p,b)||1;b.vx+=(p.x-b.x)/d*460;b.vy+=(p.y-b.y)/d*460;if(d<220)damage(b,biteOf(p.tier)*1.4,p)});ringFx(p,'#bc6c25','vortex',380,0.55);break;
-  case 'slam':nearby(p,260).forEach(b=>{damage(b,biteOf(p.tier)*1.6,p);b.stun=Math.max(b.stun,1)});ringFx(p,'#b08968','spike',260,0.45);break;
-  case 'devour':{const t=nearestBot(340);if(t){damage(t,biteOf(p.tier)*3,p);p.hp=Math.min(p.maxHp,p.hp+p.maxHp*0.15)}ringFx(p,'#ff3344','frenzy',220,0.5);break}
-  case 'maelstrom':nearby(p,560).forEach(b=>{const d=dist(p,b)||1;b.vx+=(p.x-b.x)/d*560;b.vy+=(p.y-b.y)/d*560;b.stun=Math.max(b.stun,0.8);if(d<260)damage(b,biteOf(p.tier)*1.5,p)});ringFx(p,'#3a0ca3','vortex',560,0.65);break;
- }
- toast(a.skill+'!');
- updateHud(true);
+ if(castSkill(p)){toast(zh(animalOf(p).skill)+'！');updateHud(true)}
 }
-let rings=[];
-function ringFx(e,col,kind='pulse',max=250,dur=0.45){rings.push({x:e.x,y:e.y,r:20,max,t:dur,dur,col,kind,ang:e.ang||0})}
-function nearestBot(r){let best=null,bd=r;bots.forEach(b=>{if(b.dead)return;const d=dist(p,b);if(d<bd){bd=d;best=b}});return best}
+function ringFx(e,col,kind='pulse',max=250,dur=0.45){rings.push({x:e.x,y:e.y,fx:e,r:20,max,t:dur,dur,col,kind,ang:e.ang||0})}
+function nearestBot(r){return nearestFoe(p,r)}
 function boost(){
  if(!p||paused||over||p.boostCd>0)return;
  p.boostCd=2.6;p.boostT=0.85;
@@ -480,9 +557,10 @@ function applyCurrents(e,dt){
 }
 // ---------- update ----------
 function tickEntity(e,dt){
- ['biteCd','hurtCd','skillCd','boostCd','boostT','invuln','camo','armor','regen','slide','bury','frenzy','sonar','stun','slow','fear','blind'].forEach(k=>{if(e[k]>0)e[k]=Math.max(0,e[k]-dt)});
- if(e.poison>0){e.poison-=dt;e.hp-=e.poisonDps*dt;if(e.hp<=0)kill(e,null)}
+ ['biteCd','hurtCd','skillCd','boostCd','boostT','invuln','camo','armor','regen','slide','bury','frenzy','sonar','stun','slow','fear','blind','vuln','empower','ccImmune'].forEach(k=>{if(e[k]>0)e[k]=Math.max(0,e[k]-dt)});
+ if(e.poison>0){e.poison-=dt;e.hp-=Math.max(e.poisonDps,6+(e.poisonStacks||0)*7)*dt;if(e.poison<=0)e.poisonStacks=0;if(e.hp<=0)kill(e,null)}
  if(e.bleed>0){e.bleed-=dt;e.hp-=10*dt;if(e.hp<=0)kill(e,null)}
+ if(e.ccImmune>0)e.stun=0;
  if(e.regen>0)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.1*dt);
 }
 function speedOf(e){
@@ -505,7 +583,7 @@ const PERS_TABLE={bold:{hunt:1.15,flee:0.75,hide:0.35,forage:0.8,threatR:380,hun
               shy:{hunt:0.6,flee:1.35,hide:1.3,forage:0.85,threatR:540,huntR:430},
               greedy:{hunt:1.0,flee:0.95,hide:0.55,forage:1.35,threatR:450,huntR:540}};
 function update(dt){
- simT+=dt;
+ simT+=dt;if(botCastGate>0)botCastGate-=dt;
  // blood moon cycle
  moon.t-=dt;
  if(moon.t<=0){
@@ -557,7 +635,7 @@ function update(dt){
   let ax=Math.cos(b.wander),ay=Math.sin(b.wander);
   const dp=dist(b,p),canSee=p.camo<=0&&b.blind<=0;
   let prey=null,preyD=PERS.huntR,threat=null,threatD=PERS.threatR;
-  const consider=(o,isP)=>{if(o===b||o.dead)return;const d=dist(b,o);
+  const consider=(o,isP)=>{if(o===b||o.dead)return;const d=dist(b,o);if(o.camo>0&&d>130)return;if(b.blind>0&&d>120)return;
    if(o.tier<b.tier&&d<preyD&&(!isP||canSee)&&!(b.unstickT>0)&&!lineBlocked(b,o)){prey=o;preyD=d}
    if(o.tier>b.tier&&d<threatD&&(!isP||canSee)){threat=o;threatD=d}};
   bots.forEach(o=>consider(o,false));
@@ -570,6 +648,15 @@ function update(dt){
   // fairness: max 2 chase the player, and a short grace at run start
   if(!prey&&dp<240&&chasers<2&&(simT>15||p.tier>1))consider(p,true);
   if(threat)b.danger={x:threat.x,y:threat.y,t:6}; // danger memory
+  // proto63 bots use skills contextually, staggered near player
+  b.skillThink=(b.skillThink||1)-dt;
+  if(b.skillThink<=0){b.skillThink=0.6;
+   if(b.skillCd<=0&&b.stun<=0&&simT>8&&botCastGate<=0){
+    const bt=animalOf(b).type;
+    const defensive=['camo','dodge','bubble','guard','inflate','regen','heal','bury','ink','slide'].includes(bt);
+    const want=defensive?((threat&&threatD<380)||b.hp<b.maxHp*0.45)
+      :((prey&&preyD<400)||(dp<360&&b.tier>=p.tier)||['sonar','echo','lure','vortex','maelstrom','roar'].includes(bt)&&dp<520);
+    if(want&&Math.random()<0.6){if(castSkill(b)&&dp<760)botCastGate=0.8}}}
   b.thinkT=(b.thinkT||0)-dt;
   if(b.thinkT<=0){b.thinkT=0.25;
    // nearest cave mouth + a point just inside it
@@ -719,9 +806,9 @@ function update(dt){
   const rr=radiusOf(p.tier)+radiusOf(b.tier);
   if(dp<rr*0.92){
    if(b.tier<p.tier||(b.tier===p.tier&&radiusOf(p.tier)>=radiusOf(b.tier))){
-    if(p.biteCd<=0){p.biteCd=0.45;let dmg=biteOf(p.tier)*(p.frenzy>0?1.5:1);if(p.ambush){dmg*=3;p.ambush=false;p.bury=0;p.camo=0}damage(p===b?b:b,dmg,p)}
+    if(p.biteCd<=0){p.biteCd=0.45;let dmg=biteOf(p.tier)*(p.frenzy>0?1.5:1);if(p.empower>0){dmg*=1.6;p.empower=0}if(p.ambush){dmg*=3;p.ambush=false;p.bury=0;p.camo=0}damage(p===b?b:b,dmg,p)}
    }
-   if(b.tier>p.tier&&b.biteCd<=0&&canSee){b.biteCd=0.7;damage(p,biteOf(b.tier),b)}
+   if(b.tier>p.tier&&b.biteCd<=0&&canSee){b.biteCd=0.7;let bd2=biteOf(b.tier)*(b.frenzy>0?1.4:1);if(b.empower>0){bd2*=1.5;b.empower=0}if(b.ambush){bd2*=2.2;b.ambush=false;b.bury=0;b.camo=0}damage(p,bd2,b)}
    else if(b.tier===p.tier&&b.biteCd<=0&&canSee){b.biteCd=0.9;damage(p,biteOf(b.tier)*0.5,b)}
   }
  });
@@ -747,16 +834,25 @@ function update(dt){
  projs=projs.filter(pr=>{
   pr.t-=dt;pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;
   if(pr.t<=0||isSolid(pr.x,pr.y,0))return false;
-  for(const b of bots){if(!b.dead&&dist(pr,b)<radiusOf(b.tier)+pr.r){
-    damage(b,pr.dmg,p);
-    if(pr.kind==='lance')b.slow=Math.max(b.slow,2);
-    if(pr.kind==='spit'){b.poison=Math.max(b.poison,5);b.poisonDps=Math.max(b.poisonDps,18)}
+  for(const o of foesOf(pr.src,1e9)){if(o.dead||pr.hit.includes(o))continue;
+   if(dist(pr,o)<radiusOf(o.tier)+pr.r){
+    pr.hit.push(o);damage(o,pr.dmg,pr.src);
+    if(pr.kind==='lance'){o.slow=Math.max(o.slow,2.2);burst(o,'#caf0f8',8,'snow',180)}
+    if(pr.kind==='spit'){o.poison=Math.max(o.poison,5);o.poisonStacks=Math.min(5,(o.poisonStacks||0)+1);o.poisonDps=6+o.poisonStacks*7;o.vuln=Math.max(o.vuln,2.5);
+     clouds.push({x:pr.x,y:pr.y,r:95,t:2.2,owner:pr.src,kind:'venom'});burst(o,'#95d5b2',10,'drop',200)}
+    if(pr.pierce>0){pr.pierce--;pr.dmg*=0.7;return true}
     return false;
-  }}
+   }}
   return true;
  });
- clouds=clouds.filter(cl=>{cl.t-=dt;return cl.t>0});
- rings=rings.filter(r=>{r.t-=dt;r.r+=(r.max-r.r)*dt*7;return r.t>0});
+ clouds=clouds.filter(cl=>{cl.t-=dt;if(cl.kind==='ink'&&cl.owner&&!cl.owner.dead&&dist(cl,cl.owner)<cl.r)cl.owner.camo=Math.max(cl.owner.camo,0.4);
+  if(cl.owner)foesOf(cl.owner,1e9).forEach(o=>{if(dist(cl,o)<cl.r){
+   if(cl.kind==='ink'){o.blind=Math.max(o.blind,0.5);o.slow=Math.max(o.slow,0.35);if(o.danger)o.danger=null}
+   else{o.poison=Math.max(o.poison,1);o.poisonDps=Math.max(o.poisonDps,10)}}});
+  return cl.t>0});
+ particles=particles.filter(pt=>{pt.t-=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vx*=0.92;pt.vy=pt.vy*0.92-40*dt;return pt.t>0});
+ floaters=floaters.filter(f=>{f.t-=dt;f.y-=34*dt;return f.t>0});
+ rings=rings.filter(r=>{r.t-=dt;r.r+=(r.max-r.r)*dt*7;if(r.fx&&!r.fx.dead){r.x=r.fx.x;r.y=r.fx.y}return r.t>0});
  // passive heal out of combat
  if(p.hurtCd<=0)p.hp=Math.min(p.maxHp,p.hp+2.2*dt);
  boardT-=dt;if(boardT<=0){boardT=0.5;updateHud()}
@@ -778,7 +874,7 @@ function drawAnimal(e,sx,sy){
    else if(i%3===0){x.strokeStyle='rgba(220,248,255,'+(0.1+f*0.25)+')';x.lineWidth=1.2;x.beginPath();x.arc(tx,ty,2+f*4,0,Math.PI*2);x.stroke()}});
   x.restore()}
  x.save();x.translate(sx,sy);x.rotate(e.ang||0);
- if(e.camo>0)x.globalAlpha=0.3;
+ if(e.camo>0)x.globalAlpha=e.isPlayer?0.45:0.07;
  if(e.hurtCd>0&&Math.floor(simT*14)%2===0)x.globalAlpha=0.55;
  const _baseA=x.globalAlpha;
  const inflate=(a.type==='inflate'&&e.armor>0)?1.45:1;
@@ -1012,7 +1108,10 @@ function draw(){
   if(f.kind!=='open'){x.globalAlpha=0.35+0.2*Math.sin(simT*4+f.x);x.beginPath();x.arc(sx,sy,f.r*2.1,0,Math.PI*2);x.fill();x.globalAlpha=1}
   x.beginPath();x.arc(sx,sy,f.r,0,Math.PI*2);x.fill()});
  // ink clouds
- clouds.forEach(cl=>{x.fillStyle='rgba(10,10,18,.55)';x.beginPath();x.arc(cl.x-cam.x,cl.y-cam.y,cl.r,0,Math.PI*2);x.fill()});
+ clouds.forEach(cl=>{const cx=cl.x-cam.x,cy=cl.y-cam.y;
+  if(cl.kind==='venom'){x.fillStyle='rgba(45,106,79,.45)';x.beginPath();x.arc(cx,cy,cl.r,0,Math.PI*2);x.fill()}
+  else{for(let i=0;i<9;i++){const aa=i/9*6.283,rr=i?cl.r*0.55:0;
+   x.fillStyle='rgba(8,8,20,.92)';x.beginPath();x.arc(cx+Math.cos(aa)*rr,cy+Math.sin(aa)*rr,cl.r*(i?0.52:0.72),0,Math.PI*2);x.fill()}}});
  // rings
  rings.forEach(r=>{const cx=r.x-cam.x,cy=r.y-cam.y,pr=1-r.t/(r.dur||0.45);
   x.strokeStyle=r.col;x.fillStyle=r.col;x.globalAlpha=clamp(r.t*1.8,0,1);x.lineWidth=4;x.lineCap='round';
@@ -1035,15 +1134,47 @@ function draw(){
   else if(K==='ink'||K==='camo'){for(let i=0;i<7;i++){const a=i/7*Math.PI*2+pr;x.globalAlpha*=0.85;x.beginPath();x.arc(cx+Math.cos(a)*r.r*0.55,cy+Math.sin(a)*r.r*0.55,r.r*0.3,0,Math.PI*2);x.fill()}}
   else{x.beginPath();x.arc(cx,cy,r.r,0,Math.PI*2);x.stroke()}
   x.globalAlpha=1});
+ // skill particles (proto63)
+ particles.forEach(pt=>{const px=pt.x-cam.x,py=pt.y-cam.y;if(px<-30||px>W+30||py<-30||py>H+30)return;
+  x.save();x.globalAlpha=clamp(pt.t*1.6,0,1);x.fillStyle=pt.col;x.strokeStyle=pt.col;x.lineWidth=2.5;x.lineCap='round';
+  const z=pt.size;
+  if(pt.kind==='line'){x.beginPath();x.moveTo(px,py);x.lineTo(px-pt.vx*0.05,py-pt.vy*0.05);x.stroke()}
+  else if(pt.kind==='snow'){x.beginPath();x.moveTo(px-z,py);x.lineTo(px+z,py);x.moveTo(px,py-z);x.lineTo(px,py+z);x.moveTo(px-z*0.7,py-z*0.7);x.lineTo(px+z*0.7,py+z*0.7);x.stroke()}
+  else if(pt.kind==='heart'){x.beginPath();x.moveTo(px-z,py);x.lineTo(px+z,py);x.moveTo(px,py-z);x.lineTo(px,py+z);x.lineWidth=3.5;x.stroke()}
+  else if(pt.kind==='bolt'){x.beginPath();x.moveTo(px,py-z*1.6);x.lineTo(px-z*0.7,py);x.lineTo(px+z*0.2,py);x.lineTo(px-z*0.4,py+z*1.6);x.lineTo(px+z,py-z*0.2);x.lineTo(px,py-z*0.2);x.closePath();x.fill()}
+  else if(pt.kind==='leaf'||pt.kind==='shard'){x.beginPath();x.moveTo(px,py-z);x.lineTo(px+z*0.7,py);x.lineTo(px,py+z);x.lineTo(px-z*0.7,py);x.closePath();x.fill()}
+  else if(pt.kind==='star'){x.beginPath();for(let i=0;i<8;i++){const aa=i*Math.PI/4,rr=i%2?z*0.45:z;const qx=px+Math.cos(aa)*rr,qy=py+Math.sin(aa)*rr;i?x.lineTo(qx,qy):x.moveTo(qx,qy)}x.closePath();x.fill()}
+  else if(pt.kind==='bubble'){x.beginPath();x.arc(px,py,z,0,Math.PI*2);x.stroke();x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.arc(px-z*0.35,py-z*0.35,z*0.28,0,Math.PI*2);x.fill()}
+  else{x.beginPath();x.arc(px,py,z,0,Math.PI*2);x.fill()}
+  x.restore()});
  // bots then player
  bots.forEach(b=>{const sx=b.x-cam.x,sy=b.y-cam.y;
   const revealed=p.sonar>0;
   if((sx<-90||sx>W+90||sy<-90||sy>H+90)&&!revealed)return;
   drawAnimal(b,clamp(sx,24,W-24),clamp(sy,24,H-24))});
  // projectiles
- projs.forEach(pr=>{x.fillStyle=pr.kind==='lance'?'#caf0f8':'#95d5b2';
-  x.beginPath();x.arc(pr.x-cam.x,pr.y-cam.y,pr.r,0,Math.PI*2);x.fill()});
+ projs.forEach(pr=>{const px=pr.x-cam.x,py=pr.y-cam.y,pa=Math.atan2(pr.vy,pr.vx);
+  x.save();x.translate(px,py);x.rotate(pa);
+  if(pr.kind==='lance'){x.fillStyle='#e0f7ff';x.beginPath();x.moveTo(20,0);x.lineTo(-12,-6);x.lineTo(-6,0);x.lineTo(-12,6);x.closePath();x.fill();
+   x.strokeStyle='#48cae4';x.lineWidth=3;x.beginPath();x.moveTo(-12,0);x.lineTo(-30,0);x.stroke()}
+  else{x.fillStyle='#95d5b2';x.beginPath();x.arc(0,0,pr.r,0,Math.PI*2);x.fill();
+   x.fillStyle='#2d6a4f';x.beginPath();x.arc(3,-3,4,0,Math.PI*2);x.fill()}
+  x.restore()});
  if(p)drawAnimal(p,p.x-cam.x,p.y-cam.y);
+ // status markers + skill name floaters
+ [p,...bots].forEach(e=>{if(!e||e.dead)return;const sx=e.x-cam.x,sy=e.y-cam.y,r=radiusOf(e.tier);
+  if(e.shieldHp>0){x.save();x.strokeStyle='rgba(160,230,255,.9)';x.lineWidth=3;x.setLineDash([8,6]);
+   x.beginPath();x.arc(sx,sy,r*1.35+Math.sin(simT*6)*2,0,Math.PI*2);x.stroke();x.restore()}
+  if(e.vuln>0){x.save();x.fillStyle='#ff5d8f';x.font='900 15px system-ui';x.textAlign='center';x.fillText('▼',sx,sy-r-26);x.restore()}
+  if(e.empower>0||e.ambush){x.save();x.fillStyle='#ffd166';x.font='900 15px system-ui';x.textAlign='center';x.fillText('✦',sx+18,sy-r-26);x.restore()}});
+ // enemy ink on player screen: truly blocks vision
+ if(p&&clouds.some(cl=>cl.kind==='ink'&&cl.owner!==p&&dist(cl,p)<cl.r)){
+  x.save();x.fillStyle='rgba(5,5,16,.88)';
+  for(let i=0;i<14;i++){const bx=(i*173)%W,by=(i*211)%H;x.beginPath();x.arc(bx,by,150+(i%4)*55,0,Math.PI*2);x.fill()}
+  x.fillStyle='#fff';x.font='900 20px system-ui';x.textAlign='center';x.fillText('墨汁遮住視線！游出去！',W/2,70);x.restore()}
+ floaters.forEach(f=>{x.save();x.globalAlpha=clamp(f.t,0,1);x.font='900 16px system-ui';x.textAlign='center';
+  x.strokeStyle='rgba(0,0,0,.7)';x.lineWidth=4;x.strokeText(f.text,f.x-cam.x,f.y-cam.y);
+  x.fillStyle=f.col;x.fillText(f.text,f.x-cam.x,f.y-cam.y);x.restore()});
  drawMini();
 }
 function drawMini(){
@@ -1061,7 +1192,7 @@ function drawMini(){
  mx.strokeStyle='#0a1420';mx.lineWidth=3;mx.lineCap='round';mx.lineJoin='round';
  CAVES.forEach(c=>{mx.beginPath();
   c.pts.forEach((pt,i)=>{i===0?mx.moveTo(pt[0]*sx,pt[1]*sy):mx.lineTo(pt[0]*sx,pt[1]*sy)});mx.stroke()});
- bots.forEach(b=>{mx.fillStyle=b.tier>p.tier?'#ff3344':(b.tier<p.tier?'#80ed99':'#ffd166');
+ bots.forEach(b=>{if(b.camo>0&&p.sonar<=0)return;mx.fillStyle=b.tier>p.tier?'#ff3344':(b.tier<p.tier?'#80ed99':'#ffd166');
   mx.beginPath();mx.arc(b.x*sx,b.y*sy,4,0,Math.PI*2);mx.fill()});
  mx.fillStyle='#fff';mx.strokeStyle='#ffd166';mx.lineWidth=3;
  mx.beginPath();mx.arc(p.x*sx,p.y*sy,6,0,Math.PI*2);mx.fill();mx.stroke();
@@ -1081,7 +1212,10 @@ function updateHud(force){
  const sk=document.getElementById('skill');
  const _si=SKILL_ICON[a.type]||SKILL_ICON.dash;
  if(sk._type!==a.type){sk._type=a.type;sk.style.background='radial-gradient(circle at 35% 30%,'+_si[1]+','+_si[2]+')'}
- sk.innerHTML=(p.skillCd>0?'<span style="font-size:26px">'+Math.ceil(p.skillCd)+'</span>':_si[0])+'<span style="display:block;font-size:10px;margin-top:1px">'+zh(a.skill)+'</span>';
+ const _cdFrac=p.skillCd>0?clamp(p.skillCd/a.cd,0,1):0;
+ sk.innerHTML=(p.skillCd>0?'<span class="cdSweep" style="background:conic-gradient(rgba(0,0,0,.55) '+(_cdFrac*360)+'deg,transparent 0deg)"></span><span style="font-size:26px;position:relative">'+Math.ceil(p.skillCd)+'</span>':_si[0])+'<span style="display:block;font-size:10px;margin-top:1px;position:relative">'+zh(a.skill)+'</span>';
+ sk.classList.toggle('ready',p.skillCd<=0&&!paused);
+ sk.title=zh(a.skill)+'：'+zhDesc(a.desc)+'（冷卻 '+a.cd+' 秒）';
  sk.disabled=p.skillCd>0||paused;
  document.getElementById('boost').disabled=p.boostCd>0||paused;
  const moonEl=document.getElementById('moon');
@@ -1161,23 +1295,50 @@ function buildStart(){
 const ZH={'Pufferfish':'河豚','Axolotl':'墨西哥鯰','Penguin':'企鵝','Octopus':'八爪魚','Lionfish':'獅子魚','Electric Eel':'電鰻','Stingray':'魔鬼魚','Swordfish':'劍魚','Sea Turtle':'海龜','Barracuda':'梭子魚','Giant Squid':'巨型魷魚','Beluga':'白鯨','Great White':'大白鯊','Crocodile':'鱷魚','Narwhal':'獨角鯨','Sunfish':'翻車魚','Orca':'殺人鯨','Komodo Dragon':'科摩多龍','Blue Whale':'藍鯨','Mosasaurus':'滄龍',
 'Dart Dash':'疾衝','Mud Camo':'泥沼偽裝','Frost Ring':'冰霜環','Snap Dodge':'彈跳閃避','Spike Inflate':'刺脹','Regen Pulse':'再生脈衝','Ice Slide':'冰上滑行','Ink Cloud':'墨雲','Venom Quills':'毒刺','Shock Arc':'電擊弧','Sand Bury':'埋沙伏擊','Bleed Lunge':'流血突刺','Shell Guard':'龜殼守護','Chain Bite':'連環咬','Tentacle Grab':'觸手抓取','Sonar Ping':'聲納探測','Blood Frenzy':'血腥狂暴','Death Roll':'死亡翻滾','Ice Lance':'冰槍','Sun Heal':'日光治療','Grab & Throw':'抓擲','Venom Spit':'毒液噴吐','Vortex Song':'漩渦之歌','Apex Roar':'頂級咆哮','Seahorse':'海馬','Hermit Crab':'寄居蟹','Jellyfish':'水母','Mantis Shrimp':'螳螂蝦','Hammerhead':'錘頭鯊','Anglerfish':'鮟鱇魚','Dolphin':'海豚','Moray Eel':'海鱔','Tiger Shark':'虎鯊','Walrus':'海象','Megalodon':'巨齒鯊','Kraken':'北海巨妖','Bubble Shield':'泡泡盾','Shell Snap':'殼鉗夾','Sting Drift':'毒觸漂流','Punch Burst':'爆拳','Hammer Sweep':'錘頭橫掃','Lure Light':'誘餌燈','Echo Dash':'回聲疾衝','Ambush Bite':'伏擊咬','Riptide Spin':'激流旋轉','Tusk Slam':'象牙重擊','Devour':'吞噬','Maelstrom':'大漩渦'};
 Object.assign(ZH,{'Classic':'經典','Neon Sparkle':'霓虹花火','Golden':'金色','Galaxy':'星河'});
-const DESC_ZH={'Burst forward, brief invulnerable':'向前疾衝，短暫無敵','Invisible 3s, bots lose you':'隱形 3 秒，敵人跟唔到','Slow nearby enemies 50%':'附近敵人減速 50%','Leap back, invulnerable':'向後彈跳，無敵','Bubble blocks damage 2s':'泡泡擋傷 2 秒','Snap nearby + brief guard':'夾附近敵人＋短暫守護','Half damage, reflect + poison':'半傷、反彈＋中毒','Heal 30% over 3s':'3 秒回復 30%','Fast slide, sharp turns':'快速滑行，急轉彎','Ink blinds chasers':'墨汁令追兵睇唔到','Poison + slow nearby':'附近中毒＋減速','Dash punch, heavy hit':'衝拳重擊','Poison all nearby':'附近全部中毒','Stun nearby 1.5s':'附近暈眩 1.5 秒','Hide, next bite x3':'埋伏，下一咬 x3','Piercing lunge, bleed':'穿刺突進，流血','Sweep AoE + knockback':'橫掃範圍＋擊退','Lure prey in, blind them':'引獵物埋嚟並致盲','70% less damage 3s':'3 秒減傷 70%','Snap bite, kill refunds cd':'快咬，擊殺退冷卻','Pull nearest prey in':'拉最近獵物埋嚟','Reveal all, prey slowed':'顯示全部，獵物減速','Dash + echo slows prey':'疾衝＋回聲減速獵物','Lunge bite, bleed':'突進咬，流血','+Speed +damage 5s':'5 秒加速加攻','Spin AoE heavy damage':'旋轉範圍重傷','Shoot slowing lance':'射出減速冰槍','Heal 40%, cleanse poison':'回復 40%，解毒','Pull in + spin damage':'拉入＋旋轉傷害','Slam AoE, stun nearby':'範圍重擊，附近暈眩','Grab nearest, hurl it':'捉住最近敵人掟走','Ranged stacking venom':'遠程疊毒','Pull prey, push predators':'拉獵物，推開捕食者','Fear all nearby, they flee':'附近全部驚慌逃走','Huge bite, heal on hit':'巨咬，命中回復','Giant vortex + stun':'巨型漩渦＋暈眩'};
+const DESC_ZH={'Dash through foes, knock them':'疾衝穿過敵人並擊退','Vanish, cleanse, empower bite':'隱形解控，下一咬加強','Freeze ring: slow + chill dmg':'冰環減速＋寒傷，近身凍結','Backflip, blind nearest foe':'後翻閃避，致盲最近敵人','Bubble shield absorbs, then pops':'泡泡盾吸收傷害，爆開擊退','Claw snap stuns + guard':'鉗夾暈眩＋守護','Spikes reflect + poison aura':'尖刺反傷＋毒霧擊退','Regen + cleanse + armour':'回復解毒＋護甲','Ice slide knocks foes aside':'冰滑撞開敵人','Ink cloud blinds + you vanish':'墨雲致盲，自己隱形','Sting drift poisons + slows':'毒觸中毒減速，近身暈眩','Punch dash stuns + knockback':'爆拳衝刺暈眩擊退','Venom quills stack + weaken':'毒刺疊毒＋易傷','Lightning chains to 3 foes':'閃電連鎖 3 個敵人','Bury: ambush bite x3':'埋伏隱形，下一咬 x3','Piercing cone lunge, bleed':'扇形穿刺突進，流血','Hammer sweep knocks + slows':'錘頭橫掃擊退減速','Lure light pulls + weakens prey':'誘餌燈拉獵物＋易傷','Shell guard + shield pulse':'龜殼守護＋護盾脈衝','Chain bite, kill refunds cd':'連環咬，擊殺退冷卻','Tentacles pull + stun prey':'觸手拉獵物＋暈眩','Sonar marks + slows all prey':'聲納標記減速全部獵物','Echo dash slows + reveals':'回聲疾衝減速探測','Ambush bite, then vanish':'伏擊咬後隱形','Frenzy: speed, dmg, lifesteal':'狂暴加速加攻吸血','Death roll spin + armour':'死亡翻滾旋轉＋護甲','Piercing ice lance slows':'穿透冰槍減速','Heal, cleanse + shield':'回復解毒＋護盾','Riptide pulls + spins foes':'激流拉入旋轉傷害','Tusk slam stuns + knockback':'象牙重擊暈眩擊退','Grab prey and hurl it':'捉住獵物掟走暈眩','Venom spit splashes + stacks':'毒液噴吐濺射疊毒','Song pulls prey, pushes hunters':'歌聲拉獵物推獵手','Roar fears + weakens foes':'咆哮驚嚇＋易傷','Devour: execute + heal':'吞噬斬殺低血＋回復','Maelstrom vortex + stun':'大漩渦拉入暈眩'};
 function zh(t){return ZH[t]||t}
 function zhDesc(t){return DESC_ZH[t]||t}
 function buildTree(){
  const grid=document.getElementById('treeGrid');grid.innerHTML='';
+ let wrap=document.getElementById('treeWrap');
+ if(!wrap){wrap=document.createElement('div');wrap.id='treeWrap';
+  grid.parentNode.insertBefore(wrap,grid);wrap.appendChild(grid);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.id='treeLines';wrap.insertBefore(svg,grid)}
  for(let t=1;t<=6;t++){
   const col=document.createElement('div');col.className='tierCol';
   col.innerHTML='<h4>第 '+t+' 階</h4>';
-  ANIMALS.filter(a=>a.tier===t).forEach(a=>{
+  ANIMALS.forEach((a,ai)=>{if(a.tier!==t)return;
+   const idx=ai-(t-1)*6;
    const node=document.createElement('div');
    node.className='node'+(p&&animalOf(p)===a?' cur':'');
-   node.innerHTML='<b style="color:'+a.col+'">'+zh(a.name)+'</b><span class="sk">'+zh(a.skill)+'</span><br>'+zhDesc(a.desc)+
-    (a.next.length?'<br>→ '+a.next.map(n=>zh(ANIMALS[t*6+n].name)).join(' / '):'<br>頂級');
+   node.dataset.k=t+'-'+idx;
+   const ic=(SKILL_ICON[a.type]||SKILL_ICON.dash)[0];
+   node.innerHTML='<span class="nodeIcon" style="background:'+a.col+'">'+zh(a.name).slice(0,2)+'</span><b style="display:inline;color:'+a.col+'">'+zh(a.name)+'</b>'+
+    '<br><span class="skIcon">'+ic+'</span> <span class="sk">'+zh(a.skill)+'</span><small>'+zhDesc(a.desc)+'</small>';
    col.appendChild(node);
   });
   grid.appendChild(col);
  }
+ requestAnimationFrame(()=>{
+  const svg=document.getElementById('treeLines'),wr=wrap.getBoundingClientRect();
+  svg.setAttribute('viewBox','0 0 '+wr.width+' '+wr.height);
+  let paths='';
+  ANIMALS.forEach((a,ai)=>{
+   if(!a.next.length)return;
+   const from=grid.querySelector('[data-k="'+a.tier+'-'+(ai-(a.tier-1)*6)+'"]');
+   if(!from)return;const fr=from.getBoundingClientRect();
+   const x1=fr.right-wr.left,y1=fr.top+fr.height/2-wr.top;
+   a.next.forEach(n=>{
+    const to=grid.querySelector('[data-k="'+(a.tier+1)+'-'+n+'"]');
+    if(!to)return;const tr=to.getBoundingClientRect();
+    const x2=tr.left-wr.left,y2=tr.top+tr.height/2-wr.top;
+    const cur=p&&animalOf(p)===a;
+    paths+='<path d="M'+x1+' '+y1+' C '+(x1+18)+' '+y1+', '+(x2-18)+' '+y2+', '+x2+' '+y2+'" fill="none" stroke="'+(cur?'#ffd166':'rgba(125,223,242,.9)')+'" stroke-width="'+(cur?3.4:2.4)+'"/>';
+   });
+  });
+  svg.innerHTML=paths;
+ });
 }
 let treeWasPaused=true;
 document.getElementById('treeBtn').onclick=()=>{treeWasPaused=paused;paused=true;buildTree();show('treeOv')};
@@ -1258,7 +1419,7 @@ requestAnimationFrame(step);
 // Hot update: poll version.json (never cached); if the deployed version
 // differs, reload once into the new build. No banner. A sessionStorage
 // guard stops reload loops if a deploy is still propagating.
-const APP_VERSION='20261231-proto62';
+const APP_VERSION='20261231-proto63';
 async function checkHotUpdate(){
  if(location.protocol==='file:')return; // bundled offline fallback
  try{
