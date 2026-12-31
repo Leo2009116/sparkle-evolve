@@ -8,9 +8,9 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:system-ui,-apple-system,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 #game{position:fixed;inset:0;touch-action:none}
 .panel{background:rgba(8,32,52,.82);border:1px solid rgba(255,255,255,.28);border-radius:14px}
-#topLeft{position:fixed;top:8px;left:8px;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;z-index:50;pointer-events:none;max-width:calc(100vw - 230px)}#topLeft button{pointer-events:auto}
+#topLeft{position:fixed;top:8px;left:8px;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;z-index:50;pointer-events:none;max-width:calc(100vw - 230px)}#topLeft button{pointer-events:auto}
 #treeBtn,#adminBtn,#stopBtn,#exitBtn{pointer-events:auto;border:1px solid rgba(255,255,255,.35);background:rgba(8,32,52,.85);color:#fff;font-weight:800;font-size:13px;padding:6px 11px;border-radius:999px;min-height:36px}
-#moon{padding:8px 12px;font-size:13px;font-weight:700;display:none;max-width:230px}
+#moon{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:49;padding:6px 14px;font-size:13px;font-weight:700;display:none;max-width:92vw;white-space:nowrap;text-align:center;pointer-events:none}
 #moon b{color:#ff8fa3;font-size:15px;letter-spacing:.5px}
 #board{position:fixed;top:10px;right:10px;padding:9px 12px;z-index:5;font-size:13px;width:min(210px,32vw);pointer-events:none}
 #board h3{margin:0 0 5px;font-size:13px;letter-spacing:.4px}
@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
 #boardRows>div span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #boardRows>div span:last-child{flex-shrink:0;font-variant-numeric:tabular-nums}
 #board .me{color:#ffd166;font-weight:900}
-#bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(480px,52vw);z-index:5;text-align:center}
+#bottom{position:fixed;left:168px;right:214px;transform:none;width:auto;bottom:12px;z-index:5;text-align:center;pointer-events:none}
 .bar{height:20px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);overflow:hidden;position:relative;margin-top:5px}
 .bar i{display:block;height:100%;transition:width .15s}
 #hpFill{background:#ff6b81}#xpFill{background:#2e6fb7}
@@ -37,7 +37,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
 #ver{position:fixed;left:12px;bottom:110px;font-size:11px;opacity:.85;z-index:5;text-shadow:0 1px 2px #000}
 #toast{position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:7;font-size:22px;font-weight:900;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
 #adminOv{z-index:80}.overlay{position:fixed;inset:0;display:none;place-items:center;background:rgba(2,14,24,.72);z-index:70;padding:14px}
-#startOv{padding:6px}#startOv .card{max-height:98dvh;overflow:hidden;padding:8px}#startOv .choice img{width:58px;height:42px;object-fit:contain}#startOv #savedRun{padding:6px!important;margin:6px 0!important;font-size:13px}#startOv #savedRun span{font-size:16px!important}#startOv input{padding:8px!important;font-size:18px!important}#startOv .closeBtn{padding:8px 18px;min-height:40px;margin-top:8px}@media(max-height:520px){#startOv h1{font-size:20px!important}#startOv .card>p,#startOv div>p{margin:1px}#startOv .choice img{width:48px;height:34px}#startOv .choice b{font-size:13px}#startOv .choice .sk{font-size:12px;margin:1px 0}#startOv p{margin:2px}#menuTop{line-height:1.55!important;font-size:13px}}#startChoices{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}@media(max-width:640px){#startChoices{grid-template-columns:repeat(3,1fr)}}#startOv .choice{max-width:none;min-width:0}#startOv .choice b{font-size:15px}#startOv h1{font-size:30px}#startOv .choice{min-height:0;padding:8px}#startOv .choice svg{width:64px;height:48px}#startOv .choice small{display:none}#wheel{width:96px!important;height:96px!important;font-size:34px!important;margin:6px auto!important}
+#startOv{padding:6px}#startOv .card{max-height:98dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:8px}#startOv .choice img{width:58px;height:42px;object-fit:contain}#startOv #savedRun{padding:6px!important;margin:6px 0!important;font-size:13px}#startOv #savedRun span{font-size:16px!important}#startOv input{padding:8px!important;font-size:18px!important}#startOv .closeBtn{padding:8px 18px;min-height:40px;margin-top:8px}@media(max-height:520px){#startOv h1{font-size:20px!important}#startOv .card>p,#startOv div>p{margin:1px}#startOv .choice img{width:48px;height:34px}#startOv .choice b{font-size:13px}#startOv .choice .sk{font-size:12px;margin:1px 0}#startOv p{margin:2px}#menuTop{line-height:1.55!important;font-size:13px}}#startChoices{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}@media(max-width:640px){#startChoices{grid-template-columns:repeat(3,1fr)}}#startOv .choice{max-width:none;min-width:0}#startOv .choice b{font-size:15px}#startOv h1{font-size:30px}#startOv .choice{min-height:0;padding:8px}#startOv .choice svg{width:64px;height:48px}#startOv .choice small{display:none}#wheel{width:96px!important;height:96px!important;font-size:34px!important;margin:6px auto!important}
 .overlay .card{background:#0a2f47;border:2px solid #7bdff2;border-radius:22px;padding:20px;max-width:860px;width:100%;max-height:92vh;overflow:auto;text-align:center}
 .overlay h1{margin:2px 0 4px;font-size:26px}.overlay p{margin:4px 0 14px;opacity:.9}
 .choices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -59,10 +59,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
 .node b{display:block;font-size:13px}.node .sk{color:#ffd166;font-weight:700}
 .closeBtn{margin-top:12px;font-size:17px;font-weight:900;padding:12px 30px;border:0;border-radius:999px;background:#ffd166;color:#123;min-height:48px}
 @media(max-width:640px){#board{width:min(168px,38vw);font-size:11px}#joy{position:fixed;left:22px;bottom:118px;width:132px;height:132px;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:rgba(4,32,52,.28);box-shadow:0 0 0 1px rgba(0,0,0,.25);z-index:6;touch-action:none}#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.85);transform:translate(-50%,-50%)}
-#mini{width:104px;height:66px}#ver{bottom:84px}#bottom{width:46vw}#boost{width:88px;height:88px}#skill{width:68px;height:68px}}
+#mini{width:104px;height:66px}#ver{bottom:84px}#bottom{left:118px;right:190px}#boost{width:88px;height:88px}#skill{width:68px;height:68px}}
 </style></head><body>
 <canvas id="game"></canvas>
-<div id="topLeft"><button id="stopBtn">⏸ 停止</button><button id="exitBtn">🚪 退出</button><button id="adminBtn">⚙ 管理員</button><button id="treeBtn">進化樹</button><div id="moon" class="panel"></div></div>
+<div id="topLeft"><button id="stopBtn">⏸ 停止</button><button id="exitBtn">🚪 退出</button><button id="adminBtn">⚙ 管理員</button><button id="treeBtn">進化樹</button></div><div id="moon" class="panel"></div>
 <div id="board" class="panel"><h3>排行榜&nbsp;&nbsp;XP</h3><div id="boardRows"></div></div>
 <div id="joy"><div id="joyKnob"></div></div>
 <canvas id="mini" width="300" height="184"></canvas>
@@ -72,7 +72,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
  <div class="bar" id="o2Bar" style="display:none"><i id="o2Fill" style="background:#38bdf8"></i><span id="o2Text">氧氣</span></div>
 </div>
 <div id="btns"><button id="skill" class="round">技能</button><button id="boost" class="round">加速</button></div>
-<div id="ver">花火進化 v3.9 · 20261231-proto67</div>
+<div id="ver">花火進化 v3.9 · 20261231-proto68</div>
 <div id="toast"></div>
 
 <div class="overlay" id="startOv"><div class="card" style="max-width:980px">
@@ -217,7 +217,7 @@ function waterPoint(margin){
 // the wall, displacement ~0). When an axis is blocked, try capped diagonal
 // wall-slide steps; destination AND midpoint must clear the same body-margin
 // check so thin cave walls cannot be tunneled. Velocity is kept on a
-// successful slide; a failed slide keeps the old *-0.15 bounce.
+// successful slide; a failed slide zeroes that velocity component (proto68, no bounce).
 // Step-up assist (proto43): near cave mouths the per-sample cave exemption
 // can make a pocket valid while a ~16px band above it is margin-solid, so
 // no small slide escapes (cliff-top wedge, 22-28s in sim). Larger tangential
@@ -236,7 +236,7 @@ function moveEntity(e,dt){
     const sy=clamp(e.y+d*h,30,WORLD.h-30);
     if(h>0.01&&!isSolid(nx,sy,m)&&!isSolid((e.x+nx)/2,(e.y+sy)/2,h>s+0.01?0:m)){e.x=nx;e.y=sy;slid=true;break}
    }}
-  if(!slid)e.vx*=-0.15;
+  if(!slid)e.vx=0; // proto68: no residual bounce, slide/stop at wall
  }
  const ny=clamp(e.y+e.vy*dt,30,WORLD.h-30);
  if(!isSolid(e.x,ny,m))e.y=ny;
@@ -248,7 +248,7 @@ function moveEntity(e,dt){
     const sx=clamp(e.x+d*h,30,WORLD.w-30);
     if(h>0.01&&!isSolid(sx,ny,m)&&!isSolid((e.x+sx)/2,(e.y+ny)/2,h>s+0.01?0:m)){e.x=sx;e.y=ny;slid=true;break}
    }}
-  if(!slid)e.vy*=-0.15;
+  if(!slid)e.vy=0; // proto68: no residual bounce
  }
 }
 function unstick(e){
@@ -614,10 +614,11 @@ function update(dt){
  const _air=!_fly&&!_onIsl&&p.y<SURFACE_Y;
  const _landSp=_onIsl?(_walk?sp*0.88:sp*0.38):sp;
  if(d>14&&p.stun<=0){const tx=dx/d*_landSp,ty=dy/d*_landSp;const k=frameK(p.slide>0?0.06:0.18,dt);p.vx+=(tx-p.vx)*k;if(!_air)p.vy+=(ty-p.vy)*k;p.face=dx>=0?1:-1;
-  if(_onIsl&&!_walk){p.vy-=260*dt;p.vx+=Math.sign(p.x-_isl.I.x)*90*dt} // stranded flop toward sea
+  if(_onIsl&&!_walk){const _sd=Math.sign(p.x-_isl.I.x)||1;p.vy-=260*dt;p.vx+=_sd*420*dt;p.x+=_sd*140*dt} // proto68: aquatic slides along shore back to sea, not sink into island
  }else{const dm=Math.pow(0.88,dt*60);p.vx*=dm;if(!_air)p.vy*=dm}
  if(inCave(p.x,p.y)){p.vx*=Math.pow(0.94,dt*60);p.vy*=Math.pow(0.94,dt*60)} // cave damping anti-twitch
  moveEntity(p,dt);
+ if(_isl&&!_walk&&!_fly&&p.y>_isl.top+16&&p.y<=SURFACE_Y+40){const _sd=Math.sign(p.x-_isl.I.x)||1;p.x+=_sd*340*dt;p.vx+=_sd*600*dt} // proto68 shore slide out of island body
  if(_onIsl&&_walk){const t2=islandAt(p.x,p.y);if(t2&&p.y<t2.top)p.y=t2.top}
  unstick(p);
  if(Math.hypot(p.vx,p.vy)>8){const ta=Math.atan2(p.vy,p.vx);let da=ta-p.ang;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;p.ang+=da*Math.min(1,dt*10)}
@@ -818,6 +819,7 @@ function update(dt){
   const bs=speedOf(b)*(b.stun>0?0:1);
   const bk=frameK(0.05,dt);b.vx+=(ax*bs-b.vx)*bk;b.vy+=(ay*bs-b.vy)*bk;
   moveEntity(b,dt);unstick(b);
+  {const _bi=islandAt(b.x,b.y);if(_bi&&b.y<=SURFACE_Y+8&&!WALK(animalOf(b).name)&&!FLY(animalOf(b).name)){const _sd=Math.sign(b.x-_bi.I.x)||1;b.x+=_sd*150*dt;b.vx+=_sd*380*dt}}
   if(!FLY(animalOf(b).name)&&b.y<SURFACE_Y+30){b.vy+=1100*dt;if(b.y<SURFACE_Y-140){b.y=SURFACE_Y-140;b.vy=Math.max(b.vy,80)}}
   if(FLY(animalOf(b).name)&&b.y<SURFACE_Y-260)b.y=SURFACE_Y-260;
   if(b.aiState==='forage'){const fi=food.findIndex(f=>dist(b,f)<radiusOf(b.tier)+f.r);
@@ -899,8 +901,8 @@ function drawAnimal(e,sx,sy){
    else if(i%3===0){x.strokeStyle='rgba(220,248,255,'+(0.1+f*0.25)+')';x.lineWidth=1.2;x.beginPath();x.arc(tx,ty,2+f*4,0,Math.PI*2);x.stroke()}});
   x.restore()}
  x.save();x.translate(sx,sy);x.rotate(e.ang||0);
- if(e.camo>0)x.globalAlpha=e.isPlayer?0.45:0.07;
- if(e.hurtCd>0&&Math.floor(simT*14)%2===0)x.globalAlpha=0.55;
+ if(e.camo>0)x.globalAlpha=e.isPlayer?0.45:0; // proto68 true invisibility
+ if(e.hurtCd>0&&Math.floor(simT*14)%2===0&&!(e.camo>0&&!e.isPlayer))x.globalAlpha=0.55;
  const _baseA=x.globalAlpha;
  const inflate=(a.type==='inflate'&&e.armor>0)?1.45:1;
  const skin=null;const nm0=a.name;
@@ -1024,7 +1026,7 @@ function drawAnimal(e,sx,sy){
  x.strokeStyle='rgba(28,36,48,.65)';x.lineWidth=r*0.07;
  x.beginPath();x.arc(bw*0.47,0,r*0.12,-1.2,1.2);x.stroke();
  x.restore();
- if(e._noLabel)return;
+ if(e._noLabel||(e.camo>0&&!e.isPlayer))return; // proto68: no name/hp leak while invisible
  // name + tier + hp
  x.save();x.textAlign='center';x.font='700 12px system-ui';x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.65)';x.lineWidth=3;
  x.strokeText(e.name+' · T'+e.tier+(e.personality?' · '+({bold:'勇',shy:'怕',greedy:'貪'}[e.personality]):''),sx,sy-r-16);x.fillText(e.name+' · T'+e.tier+(e.personality?' · '+({bold:'勇',shy:'怕',greedy:'貪'}[e.personality]):''),sx,sy-r-16);
@@ -1058,7 +1060,15 @@ function drawTerrain(blood){
   if(I.kind==='iceberg'){ig.addColorStop(0,'#ffffff');ig.addColorStop(0.6,'#bae6fd');ig.addColorStop(1,'#38bdf8')}else{ig.addColorStop(0,'#fef3c7');ig.addColorStop(0.55,'#fcd34d');ig.addColorStop(1,'#d97706')}
   x.fillStyle=ig;x.fill();x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=3;x.stroke();
   if(I.kind==='iceberg'){x.fillStyle='rgba(125,211,252,.55)';x.beginPath();x.moveTo(ix-120,iy-I.h+18);x.lineTo(ix-20,iy-30);x.lineTo(ix+90,iy-I.h+30);x.lineTo(ix+30,iy-16);x.closePath();x.fill()}
-  else{x.strokeStyle='#16a34a';x.lineWidth=7;x.lineCap='round';[-160,40,190].forEach(o=>{x.beginPath();x.moveTo(ix+o,iy-I.h+42);x.quadraticCurveTo(ix+o+8,iy-I.h-8,ix+o-26,iy-I.h-22);x.moveTo(ix+o,iy-I.h+42);x.quadraticCurveTo(ix+o+20,iy-I.h-4,ix+o+42,iy-I.h-14);x.stroke()})}
+  else{ // proto68 beach: palm trunks + frond clusters, foam shoreline, sand speckles
+   x.fillStyle='rgba(74,222,128,.75)';x.beginPath();x.ellipse(ix,iy-I.h+16,I.rx*0.42,20,0,0,Math.PI*2);x.fill();
+   x.fillStyle='rgba(180,120,40,.35)';for(let i=0;i<26;i++){const gx=ix-I.rx+((i*173)%(I.rx*2)),gy=iy-8-((i*97)%Math.max(20,I.h-30));x.beginPath();x.arc(gx,gy,2+(i%3),0,Math.PI*2);x.fill()}
+   [-170,30,200].forEach((o,pi)=>{const bx=ix+o,by=iy-I.h+46,tx=bx+(pi-1)*16,ty=by-64;
+    x.strokeStyle='#92600f';x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(bx,by);x.quadraticCurveTo(bx+(pi-1)*6,by-34,tx,ty);x.stroke();
+    x.strokeStyle='#16a34a';x.lineWidth=6;for(let f=0;f<6;f++){const fa=-2.7+f*0.52;x.beginPath();x.moveTo(tx,ty);x.quadraticCurveTo(tx+Math.cos(fa)*34,ty+Math.sin(fa)*30-8,tx+Math.cos(fa)*58,ty+Math.sin(fa)*44+16);x.stroke()}
+    x.fillStyle='#78350f';x.beginPath();x.arc(tx-6,ty+6,6,0,Math.PI*2);x.arc(tx+7,ty+7,6,0,Math.PI*2);x.fill()});
+   x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=5;x.lineCap='round';
+   [-1,1].forEach(sd=>{x.beginPath();for(let t=0;t<=1.001;t+=0.125){const fx=ix+sd*(I.rx*0.62+t*I.rx*0.4),fy=iy+16+Math.sin(t*9+simT*2.4)*4-t*8;t===0?x.moveTo(fx,fy):x.lineTo(fx,fy)}x.stroke()})}
   x.restore()});
  // cliffs: sandy gradient, strata, dark rim on the water edge
  const cg=x.createLinearGradient(0,-cam.y,0,WORLD.h-cam.y);
@@ -1076,9 +1086,10 @@ function drawTerrain(blood){
   cliffPath(poly,1,-cam.x,-cam.y);x.strokeStyle='rgba(40,28,14,.55)';x.lineWidth=5;x.stroke()});
  // cave tunnels: black branching network + glowing dots
  x.lineCap='round';x.lineJoin='round';
- CAVES.forEach(c=>{x.strokeStyle='#0a1420';x.lineWidth=c.r*2;x.beginPath();
-  c.pts.forEach((pt,i)=>{const sx=pt[0]-cam.x,sy=pt[1]-cam.y;i===0?x.moveTo(sx,sy):x.lineTo(sx,sy)});x.stroke();
-  x.strokeStyle='rgba(56,130,180,.20)';x.lineWidth=c.r*1.35;x.stroke()});
+ // proto68 2-pass: all outer black first, then all inner blue, so a later
+ // tunnel's black wall never cuts an earlier tunnel's blue channel at crossings
+ for(const pass of[0,1])CAVES.forEach(c=>{x.strokeStyle=pass?'rgba(56,130,180,.20)':'#0a1420';x.lineWidth=pass?c.r*1.35:c.r*2;x.beginPath();
+  c.pts.forEach((pt,i)=>{const sx=pt[0]-cam.x,sy=pt[1]-cam.y;i===0?x.moveTo(sx,sy):x.lineTo(sx,sy)});x.stroke()});
  x.fillStyle='rgba(150,240,255,.9)';
  CAVES.forEach((c,ci)=>{for(let i=0;i<c.pts.length-1;i++){
   const a=c.pts[i],b=c.pts[i+1];
@@ -1196,7 +1207,7 @@ function draw(){
   x.restore()});
  if(p)drawAnimal(p,p.x-cam.x,p.y-cam.y);
  // status markers + skill name floaters
- [p,...bots].forEach(e=>{if(!e||e.dead)return;const sx=e.x-cam.x,sy=e.y-cam.y,r=radiusOf(e.tier);
+ [p,...bots].forEach(e=>{if(!e||e.dead||(e.camo>0&&!e.isPlayer))return;const sx=e.x-cam.x,sy=e.y-cam.y,r=radiusOf(e.tier);
   if(e.shieldHp>0){x.save();x.strokeStyle='rgba(160,230,255,.9)';x.lineWidth=3;x.setLineDash([8,6]);
    x.beginPath();x.arc(sx,sy,r*1.35+Math.sin(simT*6)*2,0,Math.PI*2);x.stroke();x.restore()}
   if(e.vuln>0){x.save();x.fillStyle='#ff5d8f';x.font='900 15px system-ui';x.textAlign='center';x.fillText('▼',sx,sy-r-26);x.restore()}
@@ -1256,7 +1267,7 @@ function updateHud(force){
  document.getElementById('boost').disabled=p.boostCd>0||paused;
  const moonEl=document.getElementById('moon');
  if(moon.phase==='blood'){moonEl.style.display='block';
-  moonEl.innerHTML='<b>血月</b><br>剩餘 '+Math.ceil(moon.t)+'s<br>擊殺經驗 x1.5 · 生命 +10%';}
+  moonEl.innerHTML='<b>血月</b> 剩餘 '+Math.ceil(moon.t)+'s · 經驗 x1.5 · 生命 +10%';}
  else moonEl.style.display='none';
  // leaderboard
  const rows=bots.map(b=>({name:b.name,xp:Math.floor(b.xp),me:false}))
@@ -1468,7 +1479,7 @@ requestAnimationFrame(step);
 // Hot update: poll version.json (never cached); if the deployed version
 // differs, reload once into the new build. No banner. A sessionStorage
 // guard stops reload loops if a deploy is still propagating.
-const APP_VERSION='20261231-proto67';
+const APP_VERSION='20261231-proto68';
 async function checkHotUpdate(){
  if(location.protocol==='file:')return; // bundled offline fallback
  try{
