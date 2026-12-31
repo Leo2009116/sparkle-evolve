@@ -8,8 +8,8 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:system-ui,-apple-system,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 #game{position:fixed;inset:0;touch-action:none}
 .panel{background:rgba(8,32,52,.82);border:1px solid rgba(255,255,255,.28);border-radius:14px}
-#topLeft{position:fixed;top:10px;left:10px;display:flex;flex-direction:column;gap:8px;z-index:50;pointer-events:none}#topLeft button{pointer-events:auto}
-#treeBtn,#adminBtn,#stopBtn,#exitBtn{pointer-events:auto;pointer-events:auto;border:1px solid rgba(255,255,255,.35);background:rgba(8,32,52,.85);color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:999px;min-height:44px}
+#topLeft{position:fixed;top:8px;left:8px;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;z-index:50;pointer-events:none;max-width:calc(100vw - 230px)}#topLeft button{pointer-events:auto}
+#treeBtn,#adminBtn,#stopBtn,#exitBtn{pointer-events:auto;border:1px solid rgba(255,255,255,.35);background:rgba(8,32,52,.85);color:#fff;font-weight:800;font-size:13px;padding:6px 11px;border-radius:999px;min-height:36px}
 #moon{padding:8px 12px;font-size:13px;font-weight:700;display:none;max-width:230px}
 #moon b{color:#ff8fa3;font-size:15px;letter-spacing:.5px}
 #board{position:fixed;top:10px;right:10px;padding:9px 12px;z-index:5;font-size:13px;width:min(210px,32vw);pointer-events:none}
@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
 .bar i{display:block;height:100%;transition:width .15s}
 #hpFill{background:#ff6b81}#xpFill{background:#2e6fb7}
 .bar span{position:absolute;inset:0;font-size:12px;font-weight:800;line-height:20px;text-shadow:0 1px 2px #000}
-#joy{position:fixed;left:22px;bottom:118px;width:132px;height:132px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(255,255,255,.10);z-index:6;touch-action:none}#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.85);transform:translate(-50%,-50%)}
+#joy{position:fixed;left:22px;bottom:118px;width:132px;height:132px;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:rgba(4,32,52,.28);box-shadow:0 0 0 1px rgba(0,0,0,.25);z-index:6;touch-action:none}#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.85);transform:translate(-50%,-50%)}
 #mini{position:fixed;left:10px;bottom:12px;width:150px;height:92px;z-index:5;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(4,24,40,.8)}
 #btns{position:fixed;right:16px;bottom:16px;z-index:6;display:flex;align-items:flex-end;gap:12px}
 .round{border-radius:50%;border:3px solid rgba(255,255,255,.9);color:#fff;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.4);touch-action:none}
@@ -37,7 +37,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
 #ver{position:fixed;left:12px;bottom:110px;font-size:11px;opacity:.85;z-index:5;text-shadow:0 1px 2px #000}
 #toast{position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:7;font-size:22px;font-weight:900;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
 #adminOv{z-index:80}.overlay{position:fixed;inset:0;display:none;place-items:center;background:rgba(2,14,24,.72);z-index:70;padding:14px}
-#startOv .card{max-height:96vh;overflow:hidden;padding:10px}#startChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#startOv .choice{max-width:none;min-width:0}#startOv .choice b{font-size:15px}#startOv h1{font-size:30px}#startOv .choice{min-height:0;padding:8px}#startOv .choice svg{width:64px;height:48px}#startOv .choice small{display:none}#wheel{width:96px!important;height:96px!important;font-size:34px!important;margin:6px auto!important}
+#startOv{padding:6px}#startOv .card{max-height:98dvh;overflow:hidden;padding:8px}#startOv .choice img{width:58px;height:42px;object-fit:contain}#startOv #savedRun{padding:6px!important;margin:6px 0!important;font-size:13px}#startOv #savedRun span{font-size:16px!important}#startOv input{padding:8px!important;font-size:18px!important}#startOv .closeBtn{padding:8px 18px;min-height:40px;margin-top:8px}@media(max-height:520px){#startOv h1{font-size:20px!important}#startOv .card>p,#startOv div>p{margin:1px}#startOv .choice img{width:48px;height:34px}#startOv .choice b{font-size:13px}#startOv .choice .sk{font-size:12px;margin:1px 0}#startOv p{margin:2px}#menuTop{line-height:1.55!important;font-size:13px}}#startChoices{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}@media(max-width:640px){#startChoices{grid-template-columns:repeat(3,1fr)}}#startOv .choice{max-width:none;min-width:0}#startOv .choice b{font-size:15px}#startOv h1{font-size:30px}#startOv .choice{min-height:0;padding:8px}#startOv .choice svg{width:64px;height:48px}#startOv .choice small{display:none}#wheel{width:96px!important;height:96px!important;font-size:34px!important;margin:6px auto!important}
 .overlay .card{background:#0a2f47;border:2px solid #7bdff2;border-radius:22px;padding:20px;max-width:860px;width:100%;max-height:92vh;overflow:auto;text-align:center}
 .overlay h1{margin:2px 0 4px;font-size:26px}.overlay p{margin:4px 0 14px;opacity:.9}
 .choices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -58,7 +58,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
 .node.cur{border-color:#ffd166;box-shadow:0 0 0 2px #ffd166 inset}
 .node b{display:block;font-size:13px}.node .sk{color:#ffd166;font-weight:700}
 .closeBtn{margin-top:12px;font-size:17px;font-weight:900;padding:12px 30px;border:0;border-radius:999px;background:#ffd166;color:#123;min-height:48px}
-@media(max-width:640px){#board{width:min(168px,38vw);font-size:11px}#joy{position:fixed;left:22px;bottom:118px;width:132px;height:132px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(255,255,255,.10);z-index:6;touch-action:none}#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.85);transform:translate(-50%,-50%)}
+@media(max-width:640px){#board{width:min(168px,38vw);font-size:11px}#joy{position:fixed;left:22px;bottom:118px;width:132px;height:132px;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:rgba(4,32,52,.28);box-shadow:0 0 0 1px rgba(0,0,0,.25);z-index:6;touch-action:none}#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.85);transform:translate(-50%,-50%)}
 #mini{width:104px;height:66px}#ver{bottom:84px}#bottom{width:46vw}#boost{width:88px;height:88px}#skill{width:68px;height:68px}}
 </style></head><body>
 <canvas id="game"></canvas>
@@ -72,14 +72,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
  <div class="bar" id="o2Bar" style="display:none"><i id="o2Fill" style="background:#38bdf8"></i><span id="o2Text">氧氣</span></div>
 </div>
 <div id="btns"><button id="skill" class="round">技能</button><button id="boost" class="round">加速</button></div>
-<div id="ver">花火進化 v3.9 · 20261231-proto66</div>
+<div id="ver">花火進化 v3.9 · 20261231-proto67</div>
 <div id="toast"></div>
 
 <div class="overlay" id="startOv"><div class="card" style="max-width:980px">
-<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
-<div style="flex:1 1 190px;background:#0e3d5c;border-radius:18px;padding:14px;text-align:left"><h3 style="margin:4px 0">排行榜</h3><div id="menuTop" style="line-height:1.9;font-weight:700"></div>
+<div style="display:flex;gap:10px;flex-wrap:nowrap;justify-content:center">
+<div style="flex:0 0 min(170px,26vw);min-width:0;background:#0e3d5c;border-radius:18px;padding:14px;text-align:left"><h3 style="margin:4px 0">排行榜</h3><div id="menuTop" style="line-height:1.9;font-weight:700"></div>
 <button class="closeBtn" style="width:100%" onclick="document.getElementById('treeBtn').click()">📖 圖鑑</button></div>
-<div style="flex:2 1 340px"><h1 style="margin:4px 0">🎆 花火進化</h1><p style="color:#7bdff2;font-weight:800;margin:4px">食、成長、進化</p>
+<div style="flex:1 1 auto;min-width:0"><h1 style="margin:4px 0">🎆 花火進化</h1><p style="color:#7bdff2;font-weight:800;margin:4px">食、成長、進化</p>
 <input id="nameInput" value="ktw037" maxlength="16" style="width:92%;padding:14px;border-radius:14px;border:0;font-size:22px;font-weight:900;text-align:center;color:#123">
 <div id="savedRun" style="background:#082f49;border:2px solid #22c55e;border-radius:16px;padding:12px;margin:12px 0;font-weight:800"></div>
 <p style="font-weight:800;margin:6px">揀起始動物</p><div class="choices" id="startChoices"></div>
@@ -280,7 +280,7 @@ const ANIMALS=[
 {name:'Lionfish',tier:3,col:'#e76f51',skill:'Venom Quills',type:'venom',cd:10,desc:'Venom quills stack + weaken',next:[1,5]},
 {name:'Electric Eel',tier:3,col:'#ffd60a',skill:'Shock Arc',type:'shock',cd:11,desc:'Lightning chains to 3 foes',next:[5,1]},
 {name:'Stingray',tier:3,col:'#8d99ae',skill:'Sand Bury',type:'bury',cd:11,desc:'Bury: ambush bite x3',next:[0,3]},
-{name:'Swordfish',tier:3,col:'#48cae4',skill:'Bleed Lunge',type:'lunge',cd:8,desc:'Piercing cone lunge, bleed',next:[1,4]},
+{name:'Seagull',tier:3,col:'#e8f4f8',skill:'Dive Peck',type:'lunge',cd:8,desc:'Dive peck cone, bleed',next:[1,4]},
 {name:'Hammerhead',tier:3,col:'#6c8ebf',skill:'Hammer Sweep',type:'sweep',cd:10,desc:'Hammer sweep knocks + slows',next:[4,3]},
 {name:'Anglerfish',tier:3,col:'#5a189a',skill:'Lure Light',type:'lure',cd:11,desc:'Lure light pulls + weakens prey',next:[2,5]},
 // tier 4
@@ -353,8 +353,13 @@ function spawnBot(nearTier){
  b.depthBand=tier<=2?[500,1690]:tier<=4?[940,2490]:[1740,3290];
  b.personality=['bold','shy','greedy'][Math.floor(rnd(0,3))];b.skillCd=rnd(4,10);
  b.aiState='patrol';b.aiTarget=null;b.thinkT=rnd(0,0.3);b.danger=null;b.hunger=rnd(0.3,0.7);
- for(let i=0;i<40;i++){const pt=waterPoint(64);b.x=pt.x;b.y=pt.y;
-  if(pt.y>=b.depthBand[0]&&pt.y<=b.depthBand[1]&&(!p||dist(b,p)>Math.hypot(W,H)*0.65+200))break}
+ let _best=null,_bestD=-1;
+ for(let i=0;i<60;i++){const pt=waterPoint(64);
+  if(pt.y<b.depthBand[0]||pt.y>b.depthBand[1])continue;
+  const _d=p?Math.hypot(pt.x-p.x,pt.y-p.y):1e9;
+  if(_d>_bestD){_bestD=_d;_best=pt}
+  if(!p||_d>Math.hypot(W,H)*0.8+320)break}
+ if(_best){b.x=_best.x;b.y=_best.y}
  bots.push(b);return b;
 }
 function startGame(starterIdx){
@@ -813,11 +818,12 @@ function update(dt){
   const bs=speedOf(b)*(b.stun>0?0:1);
   const bk=frameK(0.05,dt);b.vx+=(ax*bs-b.vx)*bk;b.vy+=(ay*bs-b.vy)*bk;
   moveEntity(b,dt);unstick(b);
-  if(b.y<SURFACE_Y+30)b.y=SURFACE_Y+30;
+  if(!FLY(animalOf(b).name)&&b.y<SURFACE_Y+30){b.vy+=1100*dt;if(b.y<SURFACE_Y-140){b.y=SURFACE_Y-140;b.vy=Math.max(b.vy,80)}}
+  if(FLY(animalOf(b).name)&&b.y<SURFACE_Y-260)b.y=SURFACE_Y-260;
   if(b.aiState==='forage'){const fi=food.findIndex(f=>dist(b,f)<radiusOf(b.tier)+f.r);
    if(fi>=0){b.xp+=food[fi].xp*0.6;b.hunger=Math.max(0.1,(b.hunger||0.5)-0.35);
     food.splice(fi,1);spawnFood()}}
-  if(Math.abs(b.vx)>4)b.face=b.vx>=0?1:-1;if(Math.hypot(b.vx,b.vy)>8)b.ang=Math.atan2(b.vy,b.vx);
+  if(Math.abs(b.vx)>4)b.face=b.vx>=0?1:-1;if(Math.hypot(b.vx,b.vy)>8){const _ta=Math.atan2(b.vy,b.vx);let _da=_ta-b.ang;while(_da>Math.PI)_da-=6.283;while(_da<-Math.PI)_da+=6.283;b.ang+=_da*Math.min(1,dt*7)}
   // bots slowly gain xp / evolve offscreen-lite
   b.xp+=dt*3;
   if(b.tier<6&&b.xp>=XP_NEED[b.tier]*1.6){b.tier++;b.idx=Math.floor(rnd(0,6));b.maxHp=maxHpOf(b.tier);b.hp=b.maxHp}
@@ -908,7 +914,7 @@ function drawAnimal(e,sx,sy){
  if(/Mosasaurus/.test(nm0)){bw=r*3.6;bh=r*1.15}
  if(/Octopus|Squid/.test(nm0)){bw=r*1.9;bh=r*1.9}
  const dark='rgba(0,0,0,.18)';
- const _fish=/小丑魚|北極鱈魚|Pufferfish|Lionfish|Eel|Stingray|Swordfish|Hammerhead|Anglerfish|Barracuda|Great White|Sunfish|Tiger Shark|Megalodon|Seahorse/.test(nm0);
+ const _fish=/小丑魚|北極鱈魚|Pufferfish|Lionfish|Eel|Stingray|Hammerhead|Anglerfish|Barracuda|Great White|Sunfish|Tiger Shark|Megalodon|Seahorse/.test(nm0);
  const _noTail=!_fish; // proto62: non-fish get NO fish tail/fins, own organs instead
  // tail fin behind (top-down fan, wagging)
  if(!_noTail){
@@ -926,7 +932,7 @@ function drawAnimal(e,sx,sy){
   x.save();x.translate(bw*0.02,sd*bh*0.46);x.rotate(sd*(0.7+flap));
   x.fillStyle=finCol;
   x.beginPath();
-  if(/Great White|Tiger Shark|Megalodon|Hammerhead|Swordfish/.test(nm0)){x.moveTo(-r*0.25,0);x.quadraticCurveTo(r*0.35,-r*0.12,r*0.85,0);x.quadraticCurveTo(r*0.3,r*0.22,-r*0.25,r*0.18)}
+  if(/Great White|Tiger Shark|Megalodon|Hammerhead/.test(nm0)){x.moveTo(-r*0.25,0);x.quadraticCurveTo(r*0.35,-r*0.12,r*0.85,0);x.quadraticCurveTo(r*0.3,r*0.22,-r*0.25,r*0.18)}
   else x.ellipse(r*0.32,0,r*0.48,r*0.18,0,0,Math.PI*2);
   x.fill();
   x.restore();});
@@ -963,7 +969,8 @@ function drawAnimal(e,sx,sy){
  x.beginPath();x.ellipse(-bw*0.04,0,bw*0.2,bh*0.24,0,0,Math.PI*2);x.stroke();
  x.fillStyle='#57b8a2';x.beginPath();x.ellipse(bw*0.52,0,r*0.34,r*0.3,0,0,Math.PI*2);x.fill()}
  else if(/Octopus|Squid/.test(nm)){x.lineWidth=r*0.16;x.lineCap='round';for(let i=0;i<5;i++){x.beginPath();x.moveTo(-r*0.7,-r*0.4+i*r*0.2);x.quadraticCurveTo(-r*1.5,-r*0.5+i*r*0.25+Math.sin(simT*6+i)*r*0.12,-r*1.8,-r*0.4+i*r*0.2);x.stroke()}}
- else if(/Narwhal|Swordfish/.test(nm)){x.beginPath();x.moveTo(r*1.05,-r*0.08);x.lineTo(r*2.1,-r*0.28);x.lineTo(r*1.05,r*0.12);x.closePath();x.fill()}
+ else if(/Seagull/.test(nm)){x.fillStyle='#fff';[-1,1].forEach(sd=>{x.save();x.translate(0,sd*bh*0.35);x.rotate(sd*(0.55+flap));x.beginPath();x.ellipse(r*0.05,sd*r*0.55,r*0.62,r*0.22,sd*0.5,0,Math.PI*2);x.fill();x.fillStyle='#adb5bd';x.beginPath();x.ellipse(-r*0.4,sd*r*0.95,r*0.38,r*0.16,sd*0.5,0,Math.PI*2);x.fill();x.restore()});x.fillStyle='#ffb703';x.beginPath();x.moveTo(bw*0.44,-r*0.1);x.lineTo(bw*0.72,0);x.lineTo(bw*0.44,r*0.1);x.fill();x.fillStyle='#e76f51';[-1,1].forEach(sd=>{x.beginPath();x.ellipse(-bw*0.52,sd*bh*0.2,r*0.28,r*0.11,sd*0.3,0,Math.PI*2);x.fill()})}
+ else if(/Narwhal/.test(nm)){x.beginPath();x.moveTo(r*1.05,-r*0.08);x.lineTo(r*2.1,-r*0.28);x.lineTo(r*1.05,r*0.12);x.closePath();x.fill()}
  else if(/Axolotl/.test(nm)){x.strokeStyle='#ff5d8f';x.lineCap='round';[-1,1].forEach(sd=>{for(let i=0;i<3;i++){x.lineWidth=r*0.15;x.beginPath();x.moveTo(bw*0.34,sd*bh*0.3);x.quadraticCurveTo(bw*0.32,sd*bh*(0.58+i*0.13),bw*(0.24-i*0.06),sd*bh*(0.74+i*0.11));x.stroke()}});
  x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.ellipse(bw*0.05,0,bw*0.34,bh*0.3,0,0,Math.PI*2);x.fill()}
  else if(/Crocodile|Komodo/.test(nm)){x.fillRect(r*0.75,-r*0.22,r*0.75,r*0.44);x.fillStyle='rgba(0,0,0,.3)';for(let i=0;i<5;i++){x.beginPath();x.arc(r*(-0.7+i*0.35),0,r*0.13,0,Math.PI*2);x.fill()}x.fillStyle='#fff';[-1,1].forEach(sd=>{for(let i=0;i<4;i++){x.beginPath();x.moveTo(r*(0.85+i*0.16),sd*r*0.2);x.lineTo(r*(0.93+i*0.16),sd*r*0.38);x.lineTo(r*(1.01+i*0.16),sd*r*0.2);x.fill()}});if(/Komodo/.test(nm)){x.strokeStyle='#e63946';x.lineWidth=3;x.beginPath();x.moveTo(r*1.5,0);x.lineTo(r*1.85,0);x.moveTo(r*1.85,0);x.lineTo(r*2.05,-r*0.16);x.moveTo(r*1.85,0);x.lineTo(r*2.05,r*0.16);x.stroke()}}
@@ -1177,7 +1184,7 @@ function draw(){
   x.restore()});
  // bots then player
  bots.forEach(b=>{const sx=b.x-cam.x,sy=b.y-cam.y,pad=radiusOf(b.tier)*2.8+90;
-  if(sx<-pad||sx>W+pad||sy<-pad||sy>H+pad){if(p.sonar>0&&b.camo<=0){x.save();x.fillStyle=b.tier>p.tier?'#ff3344':'#ffd166';x.beginPath();x.arc(clamp(sx,18,W-18),clamp(sy,18,H-18),6,0,Math.PI*2);x.fill();x.restore()}return}
+  if(sx<-pad||sx>W+pad||sy<-pad||sy>H+pad){const _sd=Math.hypot(b.x-p.x,b.y-p.y);if(p.sonar>0&&b.camo<=0&&_sd<760){x.save();x.globalAlpha=clamp((760-_sd)/300,0.15,0.9);x.fillStyle=b.tier>p.tier?'#ff3344':'#ffd166';x.beginPath();x.arc(clamp(sx,18,W-18),clamp(sy,18,H-18),6,0,Math.PI*2);x.fill();x.restore()}return}
   drawAnimal(b,sx,sy)});
  // projectiles
  projs.forEach(pr=>{const px=pr.x-cam.x,py=pr.y-cam.y,pa=Math.atan2(pr.vy,pr.vx);
@@ -1322,9 +1329,9 @@ function buildStart(){
  });
 }
 const ZH={'Pufferfish':'河豚','Axolotl':'墨西哥鯰','Penguin':'企鵝','Octopus':'八爪魚','Lionfish':'獅子魚','Electric Eel':'電鰻','Stingray':'魔鬼魚','Swordfish':'劍魚','Sea Turtle':'海龜','Barracuda':'梭子魚','Giant Squid':'巨型魷魚','Beluga':'白鯨','Great White':'大白鯊','Crocodile':'鱷魚','Narwhal':'獨角鯨','Sunfish':'翻車魚','Orca':'殺人鯨','Komodo Dragon':'科摩多龍','Blue Whale':'藍鯨','Mosasaurus':'滄龍',
-'Dart Dash':'疾衝','Mud Camo':'泥沼偽裝','Frost Ring':'冰霜環','Snap Dodge':'彈跳閃避','Spike Inflate':'刺脹','Regen Pulse':'再生脈衝','Ice Slide':'冰上滑行','Ink Cloud':'墨雲','Venom Quills':'毒刺','Shock Arc':'電擊弧','Sand Bury':'埋沙伏擊','Bleed Lunge':'流血突刺','Shell Guard':'龜殼守護','Chain Bite':'連環咬','Tentacle Grab':'觸手抓取','Sonar Ping':'聲納探測','Blood Frenzy':'血腥狂暴','Death Roll':'死亡翻滾','Ice Lance':'冰槍','Sun Heal':'日光治療','Grab & Throw':'抓擲','Venom Spit':'毒液噴吐','Vortex Song':'漩渦之歌','Apex Roar':'頂級咆哮','Seahorse':'海馬','Hermit Crab':'寄居蟹','Jellyfish':'水母','Mantis Shrimp':'螳螂蝦','Hammerhead':'錘頭鯊','Anglerfish':'鮟鱇魚','Dolphin':'海豚','Moray Eel':'海鱔','Tiger Shark':'虎鯊','Walrus':'海象','Megalodon':'巨齒鯊','Kraken':'北海巨妖','Bubble Shield':'泡泡盾','Shell Snap':'殼鉗夾','Sting Drift':'毒觸漂流','Punch Burst':'爆拳','Hammer Sweep':'錘頭橫掃','Lure Light':'誘餌燈','Echo Dash':'回聲疾衝','Ambush Bite':'伏擊咬','Riptide Spin':'激流旋轉','Tusk Slam':'象牙重擊','Devour':'吞噬','Maelstrom':'大漩渦'};
+'Seagull':'海鷗','Dive Peck':'俯衝啄擊','Dart Dash':'疾衝','Mud Camo':'泥沼偽裝','Frost Ring':'冰霜環','Snap Dodge':'彈跳閃避','Spike Inflate':'刺脹','Regen Pulse':'再生脈衝','Ice Slide':'冰上滑行','Ink Cloud':'墨雲','Venom Quills':'毒刺','Shock Arc':'電擊弧','Sand Bury':'埋沙伏擊','Bleed Lunge':'流血突刺','Shell Guard':'龜殼守護','Chain Bite':'連環咬','Tentacle Grab':'觸手抓取','Sonar Ping':'聲納探測','Blood Frenzy':'血腥狂暴','Death Roll':'死亡翻滾','Ice Lance':'冰槍','Sun Heal':'日光治療','Grab & Throw':'抓擲','Venom Spit':'毒液噴吐','Vortex Song':'漩渦之歌','Apex Roar':'頂級咆哮','Seahorse':'海馬','Hermit Crab':'寄居蟹','Jellyfish':'水母','Mantis Shrimp':'螳螂蝦','Hammerhead':'錘頭鯊','Anglerfish':'鮟鱇魚','Dolphin':'海豚','Moray Eel':'海鱔','Tiger Shark':'虎鯊','Walrus':'海象','Megalodon':'巨齒鯊','Kraken':'北海巨妖','Bubble Shield':'泡泡盾','Shell Snap':'殼鉗夾','Sting Drift':'毒觸漂流','Punch Burst':'爆拳','Hammer Sweep':'錘頭橫掃','Lure Light':'誘餌燈','Echo Dash':'回聲疾衝','Ambush Bite':'伏擊咬','Riptide Spin':'激流旋轉','Tusk Slam':'象牙重擊','Devour':'吞噬','Maelstrom':'大漩渦'};
 Object.assign(ZH,{'Classic':'經典','Neon Sparkle':'霓虹花火','Golden':'金色','Galaxy':'星河'});
-const DESC_ZH={'Dash through foes, knock them':'疾衝穿過敵人並擊退','Vanish, cleanse, empower bite':'隱形解控，下一咬加強','Freeze ring: slow + chill dmg':'冰環減速＋寒傷，近身凍結','Backflip, blind nearest foe':'後翻閃避，致盲最近敵人','Bubble shield absorbs, then pops':'泡泡盾吸收傷害，爆開擊退','Claw snap stuns + guard':'鉗夾暈眩＋守護','Spikes reflect + poison aura':'尖刺反傷＋毒霧擊退','Regen + cleanse + armour':'回復解毒＋護甲','Ice slide knocks foes aside':'冰滑撞開敵人','Ink cloud blinds + you vanish':'墨雲致盲，自己隱形','Sting drift poisons + slows':'毒觸中毒減速，近身暈眩','Punch dash stuns + knockback':'爆拳衝刺暈眩擊退','Venom quills stack + weaken':'毒刺疊毒＋易傷','Lightning chains to 3 foes':'閃電連鎖 3 個敵人','Bury: ambush bite x3':'埋伏隱形，下一咬 x3','Piercing cone lunge, bleed':'扇形穿刺突進，流血','Hammer sweep knocks + slows':'錘頭橫掃擊退減速','Lure light pulls + weakens prey':'誘餌燈拉獵物＋易傷','Shell guard + shield pulse':'龜殼守護＋護盾脈衝','Chain bite, kill refunds cd':'連環咬，擊殺退冷卻','Tentacles pull + stun prey':'觸手拉獵物＋暈眩','Sonar marks + slows all prey':'聲納標記減速全部獵物','Echo dash slows + reveals':'回聲疾衝減速探測','Ambush bite, then vanish':'伏擊咬後隱形','Frenzy: speed, dmg, lifesteal':'狂暴加速加攻吸血','Death roll spin + armour':'死亡翻滾旋轉＋護甲','Piercing ice lance slows':'穿透冰槍減速','Heal, cleanse + shield':'回復解毒＋護盾','Riptide pulls + spins foes':'激流拉入旋轉傷害','Tusk slam stuns + knockback':'象牙重擊暈眩擊退','Grab prey and hurl it':'捉住獵物掟走暈眩','Venom spit splashes + stacks':'毒液噴吐濺射疊毒','Song pulls prey, pushes hunters':'歌聲拉獵物推獵手','Roar fears + weakens foes':'咆哮驚嚇＋易傷','Devour: execute + heal':'吞噬斬殺低血＋回復','Maelstrom vortex + stun':'大漩渦拉入暈眩'};
+const DESC_ZH={'Dash through foes, knock them':'疾衝穿過敵人並擊退','Vanish, cleanse, empower bite':'隱形解控，下一咬加強','Freeze ring: slow + chill dmg':'冰環減速＋寒傷，近身凍結','Backflip, blind nearest foe':'後翻閃避，致盲最近敵人','Bubble shield absorbs, then pops':'泡泡盾吸收傷害，爆開擊退','Claw snap stuns + guard':'鉗夾暈眩＋守護','Spikes reflect + poison aura':'尖刺反傷＋毒霧擊退','Regen + cleanse + armour':'回復解毒＋護甲','Ice slide knocks foes aside':'冰滑撞開敵人','Ink cloud blinds + you vanish':'墨雲致盲，自己隱形','Sting drift poisons + slows':'毒觸中毒減速，近身暈眩','Punch dash stuns + knockback':'爆拳衝刺暈眩擊退','Venom quills stack + weaken':'毒刺疊毒＋易傷','Lightning chains to 3 foes':'閃電連鎖 3 個敵人','Bury: ambush bite x3':'埋伏隱形，下一咬 x3','Dive peck cone, bleed':'俯衝啄擊，流血','Hammer sweep knocks + slows':'錘頭橫掃擊退減速','Lure light pulls + weakens prey':'誘餌燈拉獵物＋易傷','Shell guard + shield pulse':'龜殼守護＋護盾脈衝','Chain bite, kill refunds cd':'連環咬，擊殺退冷卻','Tentacles pull + stun prey':'觸手拉獵物＋暈眩','Sonar marks + slows all prey':'聲納標記減速全部獵物','Echo dash slows + reveals':'回聲疾衝減速探測','Ambush bite, then vanish':'伏擊咬後隱形','Frenzy: speed, dmg, lifesteal':'狂暴加速加攻吸血','Death roll spin + armour':'死亡翻滾旋轉＋護甲','Piercing ice lance slows':'穿透冰槍減速','Heal, cleanse + shield':'回復解毒＋護盾','Riptide pulls + spins foes':'激流拉入旋轉傷害','Tusk slam stuns + knockback':'象牙重擊暈眩擊退','Grab prey and hurl it':'捉住獵物掟走暈眩','Venom spit splashes + stacks':'毒液噴吐濺射疊毒','Song pulls prey, pushes hunters':'歌聲拉獵物推獵手','Roar fears + weakens foes':'咆哮驚嚇＋易傷','Devour: execute + heal':'吞噬斬殺低血＋回復','Maelstrom vortex + stun':'大漩渦拉入暈眩'};
 function zh(t){return ZH[t]||t}
 function zhDesc(t){return DESC_ZH[t]||t}
 
@@ -1461,7 +1468,7 @@ requestAnimationFrame(step);
 // Hot update: poll version.json (never cached); if the deployed version
 // differs, reload once into the new build. No banner. A sessionStorage
 // guard stops reload loops if a deploy is still propagating.
-const APP_VERSION='20261231-proto66';
+const APP_VERSION='20261231-proto67';
 async function checkHotUpdate(){
  if(location.protocol==='file:')return; // bundled offline fallback
  try{
