@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
  <div class="bar"><i id="xpFill"></i><span id="xpText"></span></div>
 </div>
 <div id="btns"><button id="skill" class="round">SKILL</button><button id="boost" class="round">BOOST</button></div>
-<div id="ver">花火進化 v3.9 · 20261230-proto39</div>
+<div id="ver">花火進化 v3.9 · 20261231-proto58</div>
 <div id="toast"></div>
 
 <div class="overlay" id="startOv"><div class="card" style="max-width:980px">
@@ -127,6 +127,11 @@ const CAVES_L=[
  {r:42,pts:[[1720,1620],[1850,2050],[1900,2520]]},
  {r:42,pts:[[920,1660],[980,2050],[1040,2560]]}];
 const CAVES=CAVES_L.concat(CAVES_L.map(c=>({r:c.r,pts:c.pts.map(pt=>[WORLD.w-pt[0],pt[1]])})));
+// per-cave bounding box expanded by tunnel radius: a point outside it is
+// farther than r from every centreline point, so inCave can skip the cave
+CAVES.forEach(c=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const pt of c.pts){x0=Math.min(x0,pt[0]);y0=Math.min(y0,pt[1]);x1=Math.max(x1,pt[0]);y1=Math.max(y1,pt[1])}
+ c.bb=[x0-c.r,y0-c.r,x1+c.r,y1+c.r]});
 // decorations anchored to terrain, never floating in open water
 const KELP=[[300,520],[700,445],[1100,440],[1500,505],[4100,505],[4500,440],[4900,445],[5300,520]].map((pt,i)=>({x:pt[0],y:pt[1],h:80+(i%3)*35}));
 const CORAL=[[520,478],[1250,458],[4350,458],[5080,478],[2050,1500],[3550,1500]].map((pt,i)=>({x:pt[0],y:pt[1],r:22+(i%3)*7,col:['#fb7185','#f59e0b','#a78bfa','#34d399'][i%4]}));
@@ -143,20 +148,43 @@ function pointInPoly(px,py,poly){let inside=false;
 function segDist(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];
  const t=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/((dx*dx+dy*dy)||1)));
  return Math.hypot(px-(a[0]+t*dx),py-(a[1]+t*dy))}
+// Squared segment distance for inCave's radius test (exact-preserving,
+// proto55): segDist's Math.hypot dominated the cave scan. Behaviour
+// variants A/B/B2/C4 (open-forage probe side, hide waypoint x2, patrol
+// gate 4) all regressed botStuck 49.6->53.5-56.3 in sim and were rejected.
+// Measured: inCave 249->195ms/200k, isSolid(m26) 685->572, isSolid(m0)
+// 319->263; differential fuzz 800k points 0 mismatches.
+function segDist2(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];
+ const t=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/((dx*dx+dy*dy)||1)));
+ const ex=px-(a[0]+t*dx),ey=py-(a[1]+t*dy);return ex*ex+ey*ey}
 function inCave(px,py){for(const c of CAVES){
-  // cheap reject before segment scan
-  let near=false;for(const pt of c.pts){if(Math.abs(pt[0]-px)<900&&Math.abs(pt[1]-py)<700){near=true;break}}
-  if(!near)continue;
-  for(let i=0;i<c.pts.length-1;i++)if(segDist(px,py,c.pts[i],c.pts[i+1])<c.r)return true}
+  // bbox reject before segment scan (exact: outside bb means >r from
+  // every centreline point). Terrain queries dominate frame time: bots
+  // call inCave/isSolid hundreds of times per frame. Measured proto51:
+  // inCave 25.9->1.3ms/1000 calls, isSolid(m16) 29.5->5.3; differential
+  // fuzz 443k points 0 mismatches, seeded sim metrics identical.
+  if(px<c.bb[0]||px>c.bb[2]||py<c.bb[1]||py>c.bb[3])continue;
+  for(let i=0;i<c.pts.length-1;i++)if(segDist2(px,py,c.pts[i],c.pts[i+1])<c.r*c.r)return true}
  return false}
 // solid = inside a cliff and not inside a cave tunnel; m = body margin
+// Cliff bbox reject + unrolled margin samples (exact-preserving, proto54):
+// isSolid allocated a samples array and ran both cliff polygons on every
+// call, hundreds of times per frame. Same sample order/results; measured
+// isSolid(m26) 1247->817ms/200k calls, differential fuzz 353k points x
+// margins 0/8/16/26/40 = 0 mismatches, seeded sim metrics unchanged.
+const CLIFF_BB=CLIFFS.map(poly=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const pt of poly){x0=Math.min(x0,pt[0]);y0=Math.min(y0,pt[1]);x1=Math.max(x1,pt[0]);y1=Math.max(y1,pt[1])}
+ return[x0,y0,x1,y1]});
+function inCliff(sx,sy){for(let i=0;i<2;i++){const bb=CLIFF_BB[i];
+  if(sx>=bb[0]&&sx<=bb[2]&&sy>=bb[1]&&sy<=bb[3]&&pointInPoly(sx,sy,CLIFFS[i]))return true}
+ return false}
 function isSolid(px,py,m){
  if(py>=WORLD.h-6||px<8||px>WORLD.w-8)return true;
  m=m||0;
- const samples=m?[[0,0],[m,0],[-m,0],[0,m],[0,-m]]:[[0,0]];
- for(const sm of samples){const sx=px+sm[0],sy=py+sm[1];
-  if((pointInPoly(sx,sy,CLIFF_L)||pointInPoly(sx,sy,CLIFF_R))&&!inCave(sx,sy))return true;
-  for(const L of LEDGES)if(Math.hypot(sx-L.x,sy-L.y)<L.r)return true}
+ for(let k=0;k<(m?5:1);k++){
+  const sx=px+(k===1?m:k===2?-m:0),sy=py+(k===3?m:k===4?-m:0);
+  if(inCliff(sx,sy)&&!inCave(sx,sy))return true;
+  for(const L of LEDGES){const dx=sx-L.x,dy=sy-L.y;if(dx*dx+dy*dy<L.r*L.r)return true}}
  return false}
 function waterPoint(margin){
  // multi-margin: a single large margin can jump over thin cave walls/ledges,
@@ -165,13 +193,45 @@ function waterPoint(margin){
  for(let i=0;i<90;i++){const px=rnd(140,WORLD.w-140),py=rnd(SURFACE_Y+70,WORLD.h-120);
   if(margins.every(m=>!isSolid(px,py,m)))return{x:px,y:py}}
  return{x:WORLD.w/2,y:950}}
-// axis-separated move: slide along cliff walls and cave bends
+// axis-separated move: slide along cliff walls and cave bends.
+// Skimming a rising slope, both pure-axis moves can be blocked while the
+// diagonal tangent is free (wedge: velocity reversed, steering re-aims into
+// the wall, displacement ~0). When an axis is blocked, try capped diagonal
+// wall-slide steps; destination AND midpoint must clear the same body-margin
+// check so thin cave walls cannot be tunneled. Velocity is kept on a
+// successful slide; a failed slide keeps the old *-0.15 bounce.
+// Step-up assist (proto43): near cave mouths the per-sample cave exemption
+// can make a pocket valid while a ~16px band above it is margin-solid, so
+// no small slide escapes (cliff-top wedge, 22-28s in sim). Larger tangential
+// steps (14/22px, intent direction first) cross that band; their destination
+// still passes the full margin check and the midpoint must at least be
+// centre-clear, so a step cannot pop through solid rock.
 function moveEntity(e,dt){
- const m=radiusOf(e.tier)*0.55;
+ const r=radiusOf(e.tier),m=r*0.55;
  const nx=clamp(e.x+e.vx*dt,30,WORLD.w-30);
- if(!isSolid(nx,e.y,m))e.x=nx;else e.vx*=-0.15;
+ if(!isSolid(nx,e.y,m))e.x=nx;
+ else{
+  const s=Math.min(Math.abs(e.vx*dt),12,r*0.4),dir=e.vy<0?-1:1;
+  let slid=false;
+  for(const h of[s,14,22]){if(slid)break;
+   for(const d of[dir,-dir]){
+    const sy=clamp(e.y+d*h,30,WORLD.h-30);
+    if(h>0.01&&!isSolid(nx,sy,m)&&!isSolid((e.x+nx)/2,(e.y+sy)/2,h>s+0.01?0:m)){e.x=nx;e.y=sy;slid=true;break}
+   }}
+  if(!slid)e.vx*=-0.15;
+ }
  const ny=clamp(e.y+e.vy*dt,30,WORLD.h-30);
- if(!isSolid(e.x,ny,m))e.y=ny;else e.vy*=-0.15;
+ if(!isSolid(e.x,ny,m))e.y=ny;
+ else{
+  const s=Math.min(Math.abs(e.vy*dt),12,r*0.4),dir=e.vx<0?-1:1;
+  let slid=false;
+  for(const h of[s,14,22]){if(slid)break;
+   for(const d of[dir,-dir]){
+    const sx=clamp(e.x+d*h,30,WORLD.w-30);
+    if(h>0.01&&!isSolid(sx,ny,m)&&!isSolid((e.x+sx)/2,(e.y+ny)/2,h>s+0.01?0:m)){e.x=sx;e.y=ny;slid=true;break}
+   }}
+  if(!slid)e.vy*=-0.15;
+ }
 }
 function unstick(e){
  const m=radiusOf(e.tier)*0.55;
@@ -228,6 +288,8 @@ const SKINS=[
 let skinIdx=+(localStorage.getItem('se-skin')||0); if(!(skinIdx>=0&&skinIdx<SKINS.length))skinIdx=0;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// frame-rate independence: per-frame smoothing/damping tuned at 60fps, scaled by dt
+const frameK=(k,dt)=>1-Math.pow(1-k,dt*60);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function animalOf(e){return ANIMALS[(e.tier-1)*4+e.idx]}
 function radiusOf(tier){return 15+tier*7}
@@ -331,11 +393,21 @@ function updateCompanion(dt){
    }
   }else{c.state='follow';
    tx=p.x-p.face*135;ty=p.y+82+Math.sin(simT*2.2)*16;
+   // Follow point can be inside a cliff/cave wall when the player hugs
+   // terrain, pinning 花火 against rock she can never reach. Fall back to
+   // a closer offset, then above the player, if the point is solid.
+   // Sim (12x180s, stuck = <25px/1.5s while >220px from player):
+   // companion stuck 2.1->0.8s/run, fresh seeds 1.8->1.6, xp/min up,
+   // survived 12/12, solid 0. Patrol-exit nearest-segment variant was
+   // tested first and rejected: branch vertex0 is a junction, not an
+   // exit, and total bot stuck rose despite its bucket falling.
+   if(isSolid(tx,ty,16)){tx=p.x-p.face*60;ty=p.y+30;
+    if(isSolid(tx,ty,16)){tx=p.x;ty=p.y-60}}
    sp=clamp(dist(c,{x:tx,y:ty})*2.2,0,345)}
  }
  const d=Math.hypot(tx-c.x,ty-c.y)||1;
- const k=0.14;c.vx+=((tx-c.x)/d*sp-c.vx)*k;c.vy+=((ty-c.y)/d*sp-c.vy)*k;
- if(d<26&&c.state==='follow'){c.vx*=0.82;c.vy*=0.82}
+ const k=frameK(0.14,dt);c.vx+=((tx-c.x)/d*sp-c.vx)*k;c.vy+=((ty-c.y)/d*sp-c.vy)*k;
+ if(d<26&&c.state==='follow'){const dm=Math.pow(0.82,dt*60);c.vx*=dm;c.vy*=dm}
  moveEntity(c,dt);unstick(c);applyCurrents(c,dt);
  if(c.y<SURFACE_Y+30)c.y=SURFACE_Y+30;
  if(Math.abs(c.vx)>4)c.face=c.vx>=0?1:-1;
@@ -438,8 +510,14 @@ function boost(){
  p.boostCd=2.6;p.boostT=0.85;
 }
 
-function lineBlocked(a,b){for(const t of [0.25,0.5,0.75])
- if(isSolid(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,0))return true;return false}
+// Unrolled (proto57): the [0.25,0.5,0.75] array was allocated on every
+// call (bot prey/food scans + companion, many per frame). Exact-preserving:
+// same three sample points, same order, short-circuit. Aux-picked hide-open
+// mouth-outside steering (C1/C2) tested in sim and rejected: botStuck
+// 45.1/55.0 but survived 11/12 and xp/min 926/866 vs baseline 49.6/12/12/1075.
+function lineBlocked(a,b){return isSolid(a.x+(b.x-a.x)*0.25,a.y+(b.y-a.y)*0.25,0)
+ ||isSolid(a.x+(b.x-a.x)*0.5,a.y+(b.y-a.y)*0.5,0)
+ ||isSolid(a.x+(b.x-a.x)*0.75,a.y+(b.y-a.y)*0.75,0)}
 function applyCurrents(e,dt){
  if(e.x>2550&&e.x<3050&&e.y>1900&&e.y<3120)e.y-=105*dt; // trench updraft
  if(e.x>2100&&e.x<3500&&e.y>2350&&e.y<2550)e.x+=85*dt; // lower jet
@@ -461,6 +539,16 @@ function speedOf(e){
  if(e.bury>0)s*=0.25;
  return Math.max(90,s);
 }
+// Bot personality weights, hoisted to module level (proto56): the table
+// used to be rebuilt (3 objects) for every bot on every frame. Values are
+// never mutated, so sharing one table is exact-preserving. Behaviour
+// variants tested this iteration and rejected by sim (12x180s, baseline
+// botStuck 49.6 eps 397 survived 12/12): tier-scaled probe margin
+// radius*0.55 -> 51.6/413, survived 11/12; cave steering smoothing
+// 0.05->0.09 -> 75/600 (overshoot oscillation in tunnels).
+const PERS_TABLE={bold:{hunt:1.15,flee:0.75,hide:0.35,forage:0.8,threatR:380,huntR:580},
+              shy:{hunt:0.6,flee:1.35,hide:1.3,forage:0.85,threatR:540,huntR:430},
+              greedy:{hunt:1.0,flee:0.95,hide:0.55,forage:1.35,threatR:450,huntR:540}};
 function update(dt){
  simT+=dt;
  // blood moon cycle
@@ -475,8 +563,8 @@ function update(dt){
  if(keys.ArrowLeft||keys.a)dx=-200;if(keys.ArrowRight||keys.d)dx=200;
  if(keys.ArrowUp||keys.w)dy=-200;if(keys.ArrowDown||keys.s)dy=200;
  const d=Math.hypot(dx,dy),sp=speedOf(p)*adminSpeed;
- if(d>14&&p.stun<=0){const tx=dx/d*sp,ty=dy/d*sp;const k=p.slide>0?0.06:0.18;p.vx+=(tx-p.vx)*k;p.vy+=(ty-p.vy)*k;p.face=dx>=0?1:-1}
- else{p.vx*=0.88;p.vy*=0.88}
+ if(d>14&&p.stun<=0){const tx=dx/d*sp,ty=dy/d*sp;const k=frameK(p.slide>0?0.06:0.18,dt);p.vx+=(tx-p.vx)*k;p.vy+=(ty-p.vy)*k;p.face=dx>=0?1:-1}
+ else{const dm=Math.pow(0.88,dt*60);p.vx*=dm;p.vy*=dm}
  moveEntity(p,dt);unstick(p);
  if(Math.hypot(p.vx,p.vy)>8)p.ang=Math.atan2(p.vy,p.vx);p.trail.push({x:p.x,y:p.y,t:simT});if(p.trail.length>36)p.trail.shift();
  const canFly=/Pteranodon|Quetzal|Bird|Seagull/.test(animalOf(p).name);
@@ -500,9 +588,7 @@ function update(dt){
   tickEntity(b,dt);if(b.dead)return;
   // ---- utility AI (implanted in code, no external API) ----
   // personality weights: bold hunts, shy hides, greedy forages rich food
-  const PERS={bold:{hunt:1.15,flee:0.75,hide:0.35,forage:0.8,threatR:380,huntR:580},
-              shy:{hunt:0.6,flee:1.35,hide:1.3,forage:0.85,threatR:540,huntR:430},
-              greedy:{hunt:1.0,flee:0.95,hide:0.55,forage:1.35,threatR:450,huntR:540}}[b.personality||'bold'];
+  const PERS=PERS_TABLE[b.personality||'bold'];
   b.wt-=dt;if(b.wt<=0){b.wt=rnd(1,2.6);b.wander=rnd(0,6.28)}
   b.hunger=Math.min(1,(b.hunger||0.5)+dt*0.015);
   if(b.danger){b.danger.t-=dt;if(b.danger.t<=0)b.danger=null}
@@ -513,7 +599,12 @@ function update(dt){
    if(o.tier<b.tier&&d<preyD&&(!isP||canSee)&&!(b.unstickT>0)&&!lineBlocked(b,o)){prey=o;preyD=d}
    if(o.tier>b.tier&&d<threatD&&(!isP||canSee)){threat=o;threatD=d}};
   bots.forEach(o=>consider(o,false));
-  const chasers=bots.filter(o=>o!==b&&o.tier>p.tier&&dist(o,p)<300).length;
+  // Count capped at 2 (proto58): only chasers<2 is read below, so stop
+  // counting at 2 instead of allocating a filter array per bot per frame.
+  // Predicate unchanged, incl. no o.dead check (dead bots still in the
+  // array this frame counted before, and still do). Exact-preserving.
+  let chasers=0;
+  for(const o of bots){if(o!==b&&o.tier>p.tier&&dist(o,p)<300&&++chasers>=2)break}
   // fairness: max 2 chase the player, and a short grace at run start
   if(!prey&&dp<240&&chasers<2&&(simT>15||p.tier>1))consider(p,true);
   if(threat)b.danger={x:threat.x,y:threat.y,t:6}; // danger memory
@@ -543,6 +634,27 @@ function update(dt){
    b.aiState=best;
    if(best==='hide'&&mouth)b.aiTarget=mouth;
    else if(best==='forage'&&foodT)b.aiTarget={x:foodT.x,y:foodT.y};
+   else if(best==='patrol'&&inCave(b.x,b.y)&&(b.hideT||0)>=6){
+    // Patrol in a cave used to random-wander and churn on walls: 119/281
+    // bot stuck episodes in sim. After ~6s inside (hideT), steer to just
+    // outside the containing cave's mouth; brief visits/foraging untouched.
+    // Sim (12x180s): bot stuck 46.8->34.7s/run, episodes 281->208,
+    // patrol-cave 119->58, xp/min 1327->1269. Mouth-inside target and
+    // polyline waypoints tested worse (churn / player deaths), keep this.
+    // Proto47: straight-to-mouth still crossed rock at branch bends
+    // (patrol-cave was 57/162 stuck episodes, the largest bucket). Steer
+    // via the containing cave's centreline vertices toward the mouth:
+    // nearest segment's lower-index vertex, advancing when within 70px,
+    // exit point beyond the mouth once at vertex 0. hideT>=6 unchanged
+    // (gate 3 and no-gate tested worse: xp -17% / stuck up). Sim
+    // (12x180s): bot stuck 27->21.2s/run, episodes 162->127,
+    // patrol-cave 57->36, xp/min 1069->1126, survived 11/12->12/12.
+    let exit=null;for(const c of CAVES){let seg=-1,segD=1e9;
+     for(let i=0;i<c.pts.length-1;i++){const sd=segDist(b.x,b.y,c.pts[i],c.pts[i+1]);if(sd<c.r&&sd<segD){segD=sd;seg=i}}
+     if(seg>=0){let vi=seg;while(vi>0&&Math.hypot(b.x-c.pts[vi][0],b.y-c.pts[vi][1])<70)vi--;
+      exit=vi===0?{x:c.pts[0][0]+(c.pts[0][0]-c.pts[1][0])*0.15,y:c.pts[0][1]+(c.pts[0][1]-c.pts[1][1])*0.15}
+                  :{x:c.pts[vi][0],y:c.pts[vi][1]};break}}
+    b.aiTarget=exit}
    else if(best==='patrol'&&b.personality==='bold'&&Math.random()<0.4){
     const bt={x:2800+rnd(-350,350),y:clamp(b.y+rnd(-500,700),420,2900)};
     b.aiTarget=lineBlocked(b,bt)?null:bt} // bold rides trench/currents
@@ -552,6 +664,15 @@ function update(dt){
   else if(b.aiState==='flee'&&(threat||b.danger)){
    const src=threat||b.danger,sd=Math.hypot(b.x-src.x,b.y-src.y)||1;
    ax=(b.x-src.x)/sd;ay=(b.y-src.y)/sd;
+   // Fleeing inside a cave straight away from the threat points into the
+   // tunnel wall; the 48px probe then ping-pongs perpendicular (flee-cave
+   // was 100/763 bot stuck-seconds, 12x180s sim). Project the flee vector
+   // onto the containing cave segment's tangent instead: escape along the
+   // corridor. Weak projection (<0.2, threat abeam) keeps straight flee.
+   if(inCave(b.x,b.y)){let seg=null,segD=1e9;
+    for(const c of CAVES)for(let i=0;i<c.pts.length-1;i++){const d=segDist(b.x,b.y,c.pts[i],c.pts[i+1]);if(d<c.r&&d<segD){segD=d;seg=[c.pts[i],c.pts[i+1]]}}
+    if(seg){let tx=seg[1][0]-seg[0][0],ty=seg[1][1]-seg[0][1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+     const dot=tx*ax+ty*ay;if(dot<0){tx=-tx;ty=-ty} if(Math.abs(dot)>=0.2){ax=tx;ay=ty}}}
   }else if(b.aiState==='hunt'&&prey){
    // predictive intercept: aim where prey will be
    const lead=clamp(preyD/Math.max(120,speedOf(b)),0,0.65)*(prey.isPlayer&&p.tier<=2?0.5:0.85);
@@ -562,19 +683,67 @@ function update(dt){
    const td=Math.hypot(b.aiTarget.x-b.x,b.aiTarget.y-b.y);
    if(td>36){ax=(b.aiTarget.x-b.x)/td;ay=(b.aiTarget.y-b.y)/td}
   }else if(b.fear>0&&dp<520){ax=(b.x-p.x)/(dp||1);ay=(b.y-p.y)/(dp||1)}
-  if(b.depthBand&&b.aiState==='patrol'){if(b.y<b.depthBand[0])ay+=0.45;else if(b.y>b.depthBand[1])ay-=0.45}
-  if(isSolid(b.x+ax*150,b.y+ay*150,26)){
-   if(!isSolid(b.x-ay*150,b.y+ax*150,26)){const tx=-ay;ay=ax;ax=tx}
-   else if(!isSolid(b.x+ay*150,b.y-ax*150,26)){const tx=ay;ay=-ax;ax=tx}
+  // Depth-band bias is an open-water prior: applied after target steering
+  // it fought cave-exit steering into tunnel roofs/floors (patrol-cave
+  // exit+depthBand was 53/89 stuck episodes, diagnostic sim). Skip it while
+  // a patrol bot with a target is inside a cave; early no-target patrol and
+  // open water keep the bias. Sim 12x180s: seeds1-12 botStuck 53.1->52.1,
+  // eps 425->417, patrol-cave 89->63, xp/min 984->1105; fresh seeds13-24
+  // botStuck 65.6->53.4, eps 525->427, patrol-cave 121->48 (survived
+  // 11/12->10/12, indirect). Skip-all-in-cave and hideT-only variants worse.
+  if(b.depthBand&&b.aiState==='patrol'&&!(b.aiTarget&&inCave(b.x,b.y))){if(b.y<b.depthBand[0])ay+=0.45;else if(b.y>b.depthBand[1])ay-=0.45}
+  // Wall-avoidance probe, tuned in sim (12 seeds x 180s): cave tunnels are
+  // only ~55-80px radius, so 48px inside caves. Open water was 150px, but
+  // that over-steered near cliffs/ledges (forage-open was 122/418 stuck
+  // episodes); 72px cut bot stuck 70->49s/run and episodes 418->294, while
+  // 56/64 reacted too late and 96/120 still churned. Keep 48/72.
+  const inCav=inCave(b.x,b.y),probe=inCav?48:72;
+  // Fleeing bots pinned at the surface/side clamps (y=210, x=30): the probe
+  // only saw solid terrain, not the world bounds (53/208 stuck episodes).
+  // Bounds-aware probe for flee state only, tight thresholds; all-states
+  // and loose variants churned caves / cost xp in sim. Sim (12x180s):
+  // bot stuck 34.7->24.3s/run, episodes 208->146, flee-open 53->14,
+  // xp/min 1269->1246, player stuck 1.3->0.7, survived 12/12.
+  const probeBlocked=(px,py)=>isSolid(px,py,26)||(!inCav&&b.aiState==='flee'&&(py<SURFACE_Y+32||px<46||px>WORLD.w-46));
+  if(probeBlocked(b.x+ax*probe,b.y+ay*probe)){
+   // Wall probe always tried left first, even when right led toward the
+   // target (patrol-cave 63 + forage-cave 48 of 417 stuck eps). Inside a
+   // cave, when both perpendiculars are clear and the bot has a target
+   // (forage/hide/patrol) farther than one probe, pick the side whose
+   // probe point is closer to the target; tie/no-target/one-side-clear
+   // keeps left-first. All-states and open-only variants regressed fresh
+   // seeds in sim. Sim 12x180s: seeds1-12 botStuck 52.1->49.6 eps
+   // 417->397 xp/min 1105->1075; fresh13-24 botStuck 53.4->49.9 eps
+   // 427->399 survived 10/12->12/12, solid 0.
+   const lc=!probeBlocked(b.x-ay*probe,b.y+ax*probe),rc=!probeBlocked(b.x+ay*probe,b.y-ax*probe);
+   let goRight=false;
+   if(lc&&rc&&inCav&&b.aiTarget&&(b.aiState==='forage'||b.aiState==='hide'||b.aiState==='patrol')
+      &&Math.hypot(b.aiTarget.x-b.x,b.aiTarget.y-b.y)>probe){
+    const dl=Math.hypot(b.x-ay*probe-b.aiTarget.x,b.y+ax*probe-b.aiTarget.y);
+    const dr=Math.hypot(b.x+ay*probe-b.aiTarget.x,b.y-ax*probe-b.aiTarget.y);
+    goRight=dr<dl}
+   if(lc&&!goRight){const tx=-ay;ay=ax;ax=tx}
+   else if(rc){const tx=ay;ay=-ax;ax=tx}
    else{ax=-ax;ay=-ay}
    b.wander=Math.atan2(ay,ax)}
   b.stuckCheck=(b.stuckCheck||0)+dt;b.unstickT=Math.max(0,(b.unstickT||0)-dt);
   if(b.stuckCheck>=1.5){if(Math.hypot(b.x-(b.lastX??b.x),b.y-(b.lastY??b.y))<25){
-    b.unstickT=1.4;b.wander=rnd(0,6.283);b.wt=1.4;
+    // Unstick used to fire the bot in a purely random direction, often
+    // straight back into the wall it was stuck on (57/156 stuck episodes
+    // occurred while unstick was active, 12x180s sim). Scan 16 directions
+    // from a random offset and take the first whose wall-probe point
+    // (48px cave / 72px open, same probeBlocked) is clear; random if none.
+    // 8/24/32-dir, max-clearance, far-probe, target-aligned and shorter
+    // variants all tested worse. Sim: bot stuck 26.0->23.2s/run, episodes
+    // 156->139, xp/min 1147->1257; fresh 12 seeds 30.5->29.7, 183->178.
+    b.unstickT=1.4;b.wt=1.4;
+    {const a0=rnd(0,6.283);b.wander=a0;
+     for(let i=0;i<16;i++){const a=a0+i*0.392699;
+      if(!probeBlocked(b.x+Math.cos(a)*probe,b.y+Math.sin(a)*probe)){b.wander=a;break}}}
     ax=Math.cos(b.wander);ay=Math.sin(b.wander);b.vx=ax*160;b.vy=ay*160}
    b.lastX=b.x;b.lastY=b.y;b.stuckCheck=0}
   const bs=speedOf(b)*(b.stun>0?0:1);
-  b.vx+=(ax*bs-b.vx)*0.05;b.vy+=(ay*bs-b.vy)*0.05;
+  const bk=frameK(0.05,dt);b.vx+=(ax*bs-b.vx)*bk;b.vy+=(ay*bs-b.vy)*bk;
   moveEntity(b,dt);unstick(b);
   if(b.y<SURFACE_Y+30)b.y=SURFACE_Y+30;
   if(b.aiState==='forage'){const fi=food.findIndex(f=>dist(b,f)<radiusOf(b.tier)+f.r);
@@ -607,7 +776,7 @@ function update(dt){
   if(d<min){const push=(min-d)/2,ux=dx/d,uy=dy/d;
    a.x=clamp(a.x-ux*push,30,WORLD.w-30);a.y=clamp(a.y-uy*push,30,WORLD.h-30);
    b.x=clamp(b.x+ux*push,30,WORLD.w-30);b.y=clamp(b.y+uy*push,30,WORLD.h-30);
-   a.vx-=ux*18;a.vy-=uy*18;b.vx+=ux*18;b.vy+=uy*18}}
+   const imp=18*dt*60;a.vx-=ux*imp;a.vy-=uy*imp;b.vx+=ux*imp;b.vy+=uy*imp}}
  all.forEach(e=>unstick(e));
  bots=bots.filter(b=>{if(b.dead){deadBots++;return false}return true});
  while(deadBots-->0)spawnBot(p.tier);
@@ -1007,7 +1176,7 @@ requestAnimationFrame(step);
 // Hot update: poll version.json (never cached); if the deployed version
 // differs, reload once into the new build. No banner. A sessionStorage
 // guard stops reload loops if a deploy is still propagating.
-const APP_VERSION='20261230-proto39';
+const APP_VERSION='20261231-proto58';
 async function checkHotUpdate(){
  if(location.protocol==='file:')return; // bundled offline fallback
  try{
