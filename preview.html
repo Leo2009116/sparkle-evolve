@@ -494,12 +494,17 @@ function update(dt){
  if(keys.ArrowLeft||keys.a)dx=-200;if(keys.ArrowRight||keys.d)dx=200;
  if(keys.ArrowUp||keys.w)dy=-200;if(keys.ArrowDown||keys.s)dy=200;
  const d=Math.hypot(dx,dy),sp=speedOf(p)*adminSpeed;
- if(d>14&&p.stun<=0){const tx=dx/d*sp,ty=dy/d*sp;const k=frameK(p.slide>0?0.06:0.18,dt);p.vx+=(tx-p.vx)*k;p.vy+=(ty-p.vy)*k;p.face=dx>=0?1:-1}
+ if(d>14&&p.stun<=0){const tx=dx/d*sp;let ty=dy/d*sp;const _fly=/Pteranodon|Quetzal|Bird|Seagull/.test(animalOf(p).name);if(!_fly&&p.y<SURFACE_Y&&ty<0)ty=0;const k=frameK(p.slide>0?0.06:0.18,dt);p.vx+=(tx-p.vx)*k;p.vy+=(ty-p.vy)*k;p.face=dx>=0?1:-1}
  else{const dm=Math.pow(0.88,dt*60);p.vx*=dm;p.vy*=dm}
  moveEntity(p,dt);unstick(p);
  if(Math.hypot(p.vx,p.vy)>8)p.ang=Math.atan2(p.vy,p.vx);p.trail.push({x:p.x,y:p.y,t:simT});if(p.trail.length>36)p.trail.shift();
  const canFly=/Pteranodon|Quetzal|Bird|Seagull/.test(animalOf(p).name);
- if(!canFly&&p.y<SURFACE_Y+30){p.y=SURFACE_Y+30;p.vy=Math.max(p.vy,40);if(!p._splash||simT-p._splash>2){p._splash=simT;toast('只有有翼動物先可以飛！')}}
+ if(!canFly){
+  // breach: fish may leap a little above the surface, gravity pulls it back; no flying
+  if(p.y<SURFACE_Y){p.vy+=1500*dt;if(!p._airborne){p._airborne=true;ringFx(p,'#e0f7ff','sonar',90,0.4)}}
+  else if(p._airborne){p._airborne=false;ringFx(p,'#e0f7ff','sonar',110,0.45)}
+  if(p.y<SURFACE_Y-130){p.y=SURFACE_Y-130;p.vy=Math.max(p.vy,60)}
+ }
  applyCurrents(p,dt);bots.forEach(b=>applyCurrents(b,dt));
  cam.x=clamp(p.x-W/2,0,Math.max(0,WORLD.w-W));cam.y=clamp(p.y-H/2,0,Math.max(0,WORLD.h-H));
  if(WORLD.w<W)cam.x=(WORLD.w-W)/2;if(WORLD.h<H)cam.y=(WORLD.h-H)/2;
