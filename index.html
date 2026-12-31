@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
  <div class="bar"><i id="xpFill"></i><span id="xpText"></span></div>
 </div>
 <div id="btns"><button id="skill" class="round">SKILL</button><button id="boost" class="round">BOOST</button></div>
-<div id="ver">花火進化 v3.9 · 20261231-proto59</div>
+<div id="ver">花火進化 v3.9 · 20261231-proto60</div>
 <div id="toast"></div>
 
 <div class="overlay" id="startOv"><div class="card" style="max-width:980px">
@@ -85,7 +85,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
 <button class="choice" id="admMoon"><b>血月</b><small>開／關</small></button>
 <button class="choice" id="admKill"><b>清除 Bot</b><small>全部</small></button>
 <button class="choice" id="admSpeed"><b>加速</b><small id="admSpeedState">x1</small></button>
-<button class="choice" id="admCompanion"><b>花火夥伴</b><small id="admCompanionState">開</small></button>
 </div><button class="closeBtn" id="adminClose">關閉</button></div></div>
 <div class="overlay" id="evoOv"><div class="card"><h1>進化！</h1><p id="evoText"></p><div class="choices" id="evoChoices"></div></div></div>
 <div class="overlay" id="treeOv"><div class="card"><h1>進化樹</h1><p>24 種動物 · 6 階 · 每種動物都有唔同技能</p><div id="treeGrid"></div><button class="closeBtn" id="tree關閉">關閉</button></div></div>
@@ -299,7 +298,6 @@ function biteOf(tier){return 14+tier*11}
 
 let joyVec=null,adminGod=false,adminSpeed=1;
 let p=null,bots=[],food=[],projs=[],clouds=[],target=null,keys={};
-let companion=null,companionOn=true; // 花火 companion AI fish (local, no API)
 let paused=true,over=false,last=0,simT=0,boardT=0;
 let moon={phase:'wait',t:45}; // wait -> blood 25s -> wait
 const cam={x:0,y:0};
@@ -335,7 +333,6 @@ function startGame(starterIdx){
  bots=[];food=[];projs=[];clouds=[];over=false;simT=0;moon={phase:'wait',t:45};
  for(let i=0;i<14;i++)spawnBot(1+i%4);
  for(let i=0;i<110;i++)spawnFood();
- spawnCompanion();
  hide('startOv');hide('endOv');setHudVisible(true);paused=false;document.getElementById('stopBtn').textContent='⏸ 停止';toast(animalOf(p).name+' · '+animalOf(p).skill);
  updateHud(true);
 }
@@ -348,72 +345,6 @@ function setHudVisible(v){const d=v?'':'none';
 function hide(id){document.getElementById(id).style.display='none'}
 let toastTimer=null;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,1800)}
-
-// ---------- companion AI: 花火 ----------
-function spawnCompanion(){
- if(!companionOn||!p){companion=null;return}
- companion=makeEntity('花火',2,0,false);
- companion.isCompanion=true;companion.x=p.x-140;companion.y=p.y+84;
- companion.bubble=null;companion.warnT=0;companion.hintT=0;companion.eatCd=4;companion.eaten=0;companion.bubbles=0;
- companion.state='follow';unstick(companion);
-}
-function companionSay(text,force){
- if(!companion)return;
- if(companion.bubble&&!force)return;
- companion.bubble={text,t:2.6};companion.bubbles=(companion.bubbles||0)+1;
-}
-function updateCompanion(dt){
- if(!companion||!p||over)return;
- const c=companion;
- c.warnT=Math.max(0,c.warnT-dt);c.hintT=Math.max(0,c.hintT-dt);c.eatCd=Math.max(0,(c.eatCd||0)-dt);
- if(c.bubble){c.bubble.t-=dt;if(c.bubble.t<=0)c.bubble=null}
- // regroup if left far behind (cave/current separation)
- if(dist(c,p)>620){c.x=p.x-p.face*140;c.y=p.y+84;c.vx=0;c.vy=0;unstick(c)}
- // threat perception: bigger fish near player or companion
- let threat=null,td=360;
- bots.forEach(b=>{if(b.tier>p.tier){const d=Math.min(dist(b,p),dist(b,c));
-  if(d<td){td=d;threat=b}}});
- if(threat&&c.warnT<=0){companionSay('小心！大魚嚟啦！');c.warnT=20}
- if(!threat&&c.hintT<=0){
-  const rich=food.find(f=>f.kind!=='open'&&dist(f,p)<540);
-  if(rich){companionSay(rich.kind==='cave'?'洞入面有好嘢！':'深處有食物！');c.hintT=35}}
- let tx,ty,sp;
- if(threat){c.state='flee';
-  tx=c.x+(c.x-threat.x)*1.6+(p.x-c.x)*0.35;
-  ty=c.y+(c.y-threat.y)*1.6+(p.y-c.y)*0.35-40;sp=385;
- }else{
-  // eat only uncontested open food; cave/deep food is pointed out, never stolen
-  let bf=null,bd=c.eatCd>0?0:200;
-  food.forEach(f=>{if(f.kind!=='open')return;const d=dist(c,f);
-   if(d<bd&&dist(f,p)>160&&!lineBlocked(c,f)){bd=d;bf=f}});
-  if(bf){c.state='eat';tx=bf.x;ty=bf.y;sp=300;
-   if(bd<radiusOf(c.tier)+bf.r){
-    const gain=Math.max(1,Math.round(bf.xp*0.8)); // 80% XP shared to player
-    food.splice(food.indexOf(bf),1);spawnFood();c.eaten++;c.eatCd=7;
-    gainXp(gain);if(paused)return; // evolution choice may open
-   }
-  }else{c.state='follow';
-   tx=p.x-p.face*135;ty=p.y+82+Math.sin(simT*2.2)*16;
-   // Follow point can be inside a cliff/cave wall when the player hugs
-   // terrain, pinning 花火 against rock she can never reach. Fall back to
-   // a closer offset, then above the player, if the point is solid.
-   // Sim (12x180s, stuck = <25px/1.5s while >220px from player):
-   // companion stuck 2.1->0.8s/run, fresh seeds 1.8->1.6, xp/min up,
-   // survived 12/12, solid 0. Patrol-exit nearest-segment variant was
-   // tested first and rejected: branch vertex0 is a junction, not an
-   // exit, and total bot stuck rose despite its bucket falling.
-   if(isSolid(tx,ty,16)){tx=p.x-p.face*60;ty=p.y+30;
-    if(isSolid(tx,ty,16)){tx=p.x;ty=p.y-60}}
-   sp=clamp(dist(c,{x:tx,y:ty})*2.2,0,345)}
- }
- const d=Math.hypot(tx-c.x,ty-c.y)||1;
- const k=frameK(0.14,dt);c.vx+=((tx-c.x)/d*sp-c.vx)*k;c.vy+=((ty-c.y)/d*sp-c.vy)*k;
- if(d<26&&c.state==='follow'){const dm=Math.pow(0.82,dt*60);c.vx*=dm;c.vy*=dm}
- moveEntity(c,dt);unstick(c);applyCurrents(c,dt);
- if(c.y<SURFACE_Y+30)c.y=SURFACE_Y+30;
- if(Math.abs(c.vx)>4)c.face=c.vx>=0?1:-1;
- if(Math.hypot(c.vx,c.vy)>8)c.ang=Math.atan2(c.vy,c.vx);
-}
 
 // ---------- evolution ----------
 function checkEvolve(){
@@ -440,7 +371,6 @@ function evolveTo(nIdx){
  p.skillCd=0;p.invuln=Math.max(p.invuln,1);
  hide('evoOv');paused=false;
  toast('Evolved: '+animalOf(p).name+' · '+animalOf(p).skill);
- companionSay('進化啦！好勁呀主人！',true);
  updateHud(true);checkEvolve();
 }
 
@@ -512,7 +442,7 @@ function boost(){
 }
 
 // Unrolled (proto57): the [0.25,0.5,0.75] array was allocated on every
-// call (bot prey/food scans + companion, many per frame). Exact-preserving:
+// call (bot prey/food scans, many per frame). Exact-preserving:
 // same three sample points, same order, short-circuit. Aux-picked hide-open
 // mouth-outside steering (C1/C2) tested in sim and rejected: botStuck
 // 45.1/55.0 but survived 11/12 and xp/min 926/866 vs baseline 49.6/12/12/1075.
@@ -782,7 +712,6 @@ function update(dt){
  bots=bots.filter(b=>{if(b.dead){deadBots++;return false}return true});
  while(deadBots-->0)spawnBot(p.tier);
 
- updateCompanion(dt);
  // projectiles
  projs=projs.filter(pr=>{
   pr.t-=dt;pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;
@@ -802,7 +731,7 @@ function update(dt){
  boardT-=dt;if(boardT<=0){boardT=0.5;updateHud()}
 }
 function endGame(){
- over=true;paused=true;companion=null;setHudVisible(false);
+ over=true;paused=true;setHudVisible(false);
  document.getElementById('endTitle').textContent=p.tier>=6?'頂級傳說！':'俾人食咗！';
  document.getElementById('endText').textContent=animalOf(p).name+' · Tier '+p.tier+' · '+Math.floor(p.xp)+' XP';
  show('endOv');
@@ -817,7 +746,7 @@ function drawAnimal(e,sx,sy){
  if(e.hurtCd>0&&Math.floor(simT*14)%2===0)x.globalAlpha=0.55;
  const inflate=(a.type==='inflate'&&e.armor>0)?1.45:1;
  const skin=null;const nm0=a.name;
- const bodyCol=e.isCompanion?'#ff5da2':(skin&&skin.body)?skin.body:a.col, finCol=e.isCompanion?'#ffd166':(skin&&skin.fin)?skin.fin:a.col;
+ const bodyCol=(skin&&skin.body)?skin.body:a.col, finCol=(skin&&skin.fin)?skin.fin:a.col;
  if(skin&&skin.glow){x.shadowColor=skin.glow;x.shadowBlur=22}
  x.fillStyle=finCol;
  x.strokeStyle=(!e.isPlayer&&e.tier>p.tier)?'#ff3344':'rgba(255,255,255,.8)';
@@ -998,15 +927,6 @@ function draw(){
  projs.forEach(pr=>{x.fillStyle=pr.kind==='lance'?'#caf0f8':'#95d5b2';
   x.beginPath();x.arc(pr.x-cam.x,pr.y-cam.y,pr.r,0,Math.PI*2);x.fill()});
  if(p)drawAnimal(p,p.x-cam.x,p.y-cam.y);
- if(companion){const cx=companion.x-cam.x,cy=companion.y-cam.y;
-  drawAnimal(companion,cx,cy);
-  if(companion.bubble){x.save();x.font='800 15px system-ui';x.textAlign='center';
-   const tw=x.measureText(companion.bubble.text).width+22;
-   const bx=clamp(cx,tw/2+6,W-tw/2-6),by=Math.max(84,cy-58);
-   x.fillStyle='rgba(255,255,255,.95)';x.strokeStyle='#ff5da2';x.lineWidth=2;
-   x.beginPath();x.roundRect(bx-tw/2,by-20,tw,34,12);x.fill();x.stroke();
-   x.beginPath();x.moveTo(cx-6,by+14);x.lineTo(cx+6,by+14);x.lineTo(cx,by+26);x.closePath();x.fill();
-   x.fillStyle='#123';x.fillText(companion.bubble.text,bx,by+3);x.restore()}}
  drawMini();
 }
 function drawMini(){
@@ -1119,7 +1039,7 @@ document.getElementById('exitBtn').onclick=()=>{
  if((p.tier>=3||simT>30)&&now-exitArmT>3000){exitArmT=now;toast('再撳一次確認退出');return}
  exitArmT=0;paused=true;joyVec=null;
  ['adminOv','evoOv','treeOv','endOv'].forEach(hide);
- companion=null;setHudVisible(false);buildStart();show('startOv');syncStopBtn();toast('已退出')};
+ setHudVisible(false);buildStart();show('startOv');syncStopBtn();toast('已退出')};
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&p&&!over&&!paused&&!anyOverlayOpen()){paused=true;syncStopBtn();toast('已自動停止')}});
 let adminWasPaused=false;
@@ -1134,10 +1054,6 @@ document.getElementById('admHeal').onclick=()=>{if(!p){toast('先開始遊戲');
 document.getElementById('admFood').onclick=()=>{for(let i=0;i<50;i++)spawnFood();toast('生成食物')};
 document.getElementById('admMoon').onclick=()=>{moon.phase=moon.phase==='blood'?'wait':'blood';moon.t=moon.phase==='blood'?25:65;toast('血月 '+(moon.phase==='blood'?'開':'關'))};
 document.getElementById('admKill').onclick=()=>{bots=[];toast('清除 Bot')};
-document.getElementById('admCompanion').onclick=()=>{companionOn=!companionOn;
- document.getElementById('admCompanionState').textContent=companionOn?'開':'關';
- if(companionOn)spawnCompanion();else companion=null;
- toast('花火夥伴 '+(companionOn?'開':'關'))};
 document.getElementById('admSpeed').onclick=()=>{adminSpeed=adminSpeed>=3?1:adminSpeed+1;document.getElementById('admSpeedState').textContent='x'+adminSpeed;toast('速度 x'+adminSpeed)};
 document.getElementById('boost').addEventListener('pointerdown',e=>{e.preventDefault();boost()});
 document.getElementById('skill').addEventListener('pointerdown',e=>{e.preventDefault();useSkill()});
@@ -1178,7 +1094,7 @@ requestAnimationFrame(step);
 // Hot update: poll version.json (never cached); if the deployed version
 // differs, reload once into the new build. No banner. A sessionStorage
 // guard stops reload loops if a deploy is still propagating.
-const APP_VERSION='20261231-proto59';
+const APP_VERSION='20261231-proto60';
 async function checkHotUpdate(){
  if(location.protocol==='file:')return; // bundled offline fallback
  try{
