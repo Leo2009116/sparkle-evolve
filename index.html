@@ -50,11 +50,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
 #treeLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #treeGrid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(6,1fr);gap:22px;overflow:hidden;text-align:left;padding:2px}
 .tierCol h4{margin:2px 0 6px;text-align:center;color:#7bdff2}
-.node{background:rgba(14,61,92,.88);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:5px 6px;margin-bottom:6px;font-size:10.5px;line-height:1.25;height:62px;overflow:hidden}
+.node{background:rgba(14,61,92,.88);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:4px 5px;margin-bottom:5px;font-size:10px;line-height:1.22;height:72px;overflow:hidden;display:flex;gap:5px;align-items:center}.node .spPic{flex:0 0 54px;width:54px;height:54px;object-fit:contain;background:radial-gradient(circle at 50% 45%,rgba(125,223,242,.28),rgba(3,24,46,.55));border-radius:9px}.node .spTxt{min-width:0;flex:1}
 .nodeIcon{display:inline-flex;width:34px;height:22px;border-radius:11px;border-radius:50%;align-items:center;justify-content:center;font-weight:900;color:#123;border:2px solid rgba(255,255,255,.85);vertical-align:-6px;margin-right:4px;font-size:12px}
 .node .skIcon svg{width:16px;height:16px;vertical-align:-3px}
 .node small{opacity:.88;display:block}
-@media(max-height:520px){.node{height:46px}.node small{display:none}#treeOv h1{font-size:20px}#treeOv p{display:none}}
+@media(max-height:520px){.node{height:52px}.node .spPic{flex-basis:42px;width:42px;height:42px}.node small{display:none}#treeOv h1{font-size:20px}#treeOv p{display:none}}
 .node.cur{border-color:#ffd166;box-shadow:0 0 0 2px #ffd166 inset}
 .node b{display:block;font-size:13px}.node .sk{color:#ffd166;font-weight:700}
 .closeBtn{margin-top:12px;font-size:17px;font-weight:900;padding:12px 30px;border:0;border-radius:999px;background:#ffd166;color:#123;min-height:48px}
@@ -71,7 +71,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
  <div class="bar"><i id="xpFill"></i><span id="xpText"></span></div>
 </div>
 <div id="btns"><button id="skill" class="round">技能</button><button id="boost" class="round">加速</button></div>
-<div id="ver">花火進化 v3.9 · 20261231-proto63</div>
+<div id="ver">花火進化 v3.9 · 20261231-proto64</div>
 <div id="toast"></div>
 
 <div class="overlay" id="startOv"><div class="card" style="max-width:980px">
@@ -103,7 +103,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
 
 <script>
 'use strict';
-const c=document.getElementById('game'),x=c.getContext('2d');
+const c=document.getElementById('game');let x=c.getContext('2d');const _mainCtx=x;
 const mini=document.getElementById('mini'),mx=mini.getContext('2d');
 let W,H,DPR;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(DPR,0,0,DPR,0,0)}
@@ -882,7 +882,7 @@ function drawAnimal(e,sx,sy){
  const bodyCol=(skin&&skin.body)?skin.body:a.col, finCol=(skin&&skin.fin)?skin.fin:a.col;
  // P3 fish redesign v3: top-down chunky rounded-rect, flat, dot eyes (reference style, original drawing)
  const wag=Math.sin(simT*(e.boostT>0?14:7)+(e.idx||0))*0.22;
- const danger=(!e.isPlayer&&e.tier>p.tier);
+ const danger=(!e.isPlayer&&p&&e.tier>p.tier);
  x.lineJoin='round';x.lineCap='round';
  let bw=r*2.5*inflate,bh=r*1.55*inflate;
  if(nm0==='蝌蚪'){bw=r*2.0;bh=r*1.5} if(nm0==='北極鱈魚'){bw=r*2.8;bh=r*1.35}
@@ -998,6 +998,7 @@ function drawAnimal(e,sx,sy){
  x.strokeStyle='rgba(28,36,48,.65)';x.lineWidth=r*0.07;
  x.beginPath();x.arc(bw*0.47,0,r*0.12,-1.2,1.2);x.stroke();
  x.restore();
+ if(e._noLabel)return;
  // name + tier + hp
  x.save();x.textAlign='center';x.font='700 12px system-ui';x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.65)';x.lineWidth=3;
  x.strokeText(e.name+' · T'+e.tier+(e.personality?' · '+({bold:'勇',shy:'怕',greedy:'貪'}[e.personality]):''),sx,sy-r-16);x.fillText(e.name+' · T'+e.tier+(e.personality?' · '+({bold:'勇',shy:'怕',greedy:'貪'}[e.personality]):''),sx,sy-r-16);
@@ -1298,6 +1299,19 @@ Object.assign(ZH,{'Classic':'經典','Neon Sparkle':'霓虹花火','Golden':'金
 const DESC_ZH={'Dash through foes, knock them':'疾衝穿過敵人並擊退','Vanish, cleanse, empower bite':'隱形解控，下一咬加強','Freeze ring: slow + chill dmg':'冰環減速＋寒傷，近身凍結','Backflip, blind nearest foe':'後翻閃避，致盲最近敵人','Bubble shield absorbs, then pops':'泡泡盾吸收傷害，爆開擊退','Claw snap stuns + guard':'鉗夾暈眩＋守護','Spikes reflect + poison aura':'尖刺反傷＋毒霧擊退','Regen + cleanse + armour':'回復解毒＋護甲','Ice slide knocks foes aside':'冰滑撞開敵人','Ink cloud blinds + you vanish':'墨雲致盲，自己隱形','Sting drift poisons + slows':'毒觸中毒減速，近身暈眩','Punch dash stuns + knockback':'爆拳衝刺暈眩擊退','Venom quills stack + weaken':'毒刺疊毒＋易傷','Lightning chains to 3 foes':'閃電連鎖 3 個敵人','Bury: ambush bite x3':'埋伏隱形，下一咬 x3','Piercing cone lunge, bleed':'扇形穿刺突進，流血','Hammer sweep knocks + slows':'錘頭橫掃擊退減速','Lure light pulls + weakens prey':'誘餌燈拉獵物＋易傷','Shell guard + shield pulse':'龜殼守護＋護盾脈衝','Chain bite, kill refunds cd':'連環咬，擊殺退冷卻','Tentacles pull + stun prey':'觸手拉獵物＋暈眩','Sonar marks + slows all prey':'聲納標記減速全部獵物','Echo dash slows + reveals':'回聲疾衝減速探測','Ambush bite, then vanish':'伏擊咬後隱形','Frenzy: speed, dmg, lifesteal':'狂暴加速加攻吸血','Death roll spin + armour':'死亡翻滾旋轉＋護甲','Piercing ice lance slows':'穿透冰槍減速','Heal, cleanse + shield':'回復解毒＋護盾','Riptide pulls + spins foes':'激流拉入旋轉傷害','Tusk slam stuns + knockback':'象牙重擊暈眩擊退','Grab prey and hurl it':'捉住獵物掟走暈眩','Venom spit splashes + stacks':'毒液噴吐濺射疊毒','Song pulls prey, pushes hunters':'歌聲拉獵物推獵手','Roar fears + weakens foes':'咆哮驚嚇＋易傷','Devour: execute + heal':'吞噬斬殺低血＋回復','Maelstrom vortex + stun':'大漩渦拉入暈眩'};
 function zh(t){return ZH[t]||t}
 function zhDesc(t){return DESC_ZH[t]||t}
+
+const _spPicCache={};
+function speciesPic(a,idx){
+ const key=a.tier+'-'+idx;
+ if(_spPicCache[key])return _spPicCache[key];
+ const cv=document.createElement('canvas');cv.width=144;cv.height=108;
+ const ctx=cv.getContext('2d');
+ const e={tier:a.tier,idx:idx,ang:0,isPlayer:false,hp:100,maxHp:100,name:zh(a.name),_noLabel:true,camo:0,hurtCd:0,armor:0,frenzy:0,boostT:0,slow:0};
+ const _old=x,_oldSim=simT;x=ctx;
+ try{ctx.save();ctx.translate(72,54);const sc=Math.min(1.15,44/radiusOf(a.tier));ctx.scale(sc,sc);ctx.translate(-72,-54);drawAnimal(e,72,54);ctx.restore()}catch(err){}
+ x=_old;
+ const url=cv.toDataURL('image/png');_spPicCache[key]=url;return url;
+}
 function buildTree(){
  const grid=document.getElementById('treeGrid');grid.innerHTML='';
  let wrap=document.getElementById('treeWrap');
@@ -1314,8 +1328,8 @@ function buildTree(){
    node.className='node'+(p&&animalOf(p)===a?' cur':'');
    node.dataset.k=t+'-'+idx;
    const ic=(SKILL_ICON[a.type]||SKILL_ICON.dash)[0];
-   node.innerHTML='<span class="nodeIcon" style="background:'+a.col+'">'+zh(a.name).slice(0,2)+'</span><b style="display:inline;color:'+a.col+'">'+zh(a.name)+'</b>'+
-    '<br><span class="skIcon">'+ic+'</span> <span class="sk">'+zh(a.skill)+'</span><small>'+zhDesc(a.desc)+'</small>';
+   node.innerHTML='<img class="spPic" alt="'+zh(a.name)+'" src="'+speciesPic(a,idx)+'"><div class="spTxt"><b style="color:'+a.col+'">'+zh(a.name)+'</b>'+
+    '<span class="skIcon">'+ic+'</span> <span class="sk">'+zh(a.skill)+'</span><small>'+zhDesc(a.desc)+'</small></div>';
    col.appendChild(node);
   });
   grid.appendChild(col);
@@ -1419,7 +1433,7 @@ requestAnimationFrame(step);
 // Hot update: poll version.json (never cached); if the deployed version
 // differs, reload once into the new build. No banner. A sessionStorage
 // guard stops reload loops if a deploy is still propagating.
-const APP_VERSION='20261231-proto63';
+const APP_VERSION='20261231-proto64';
 async function checkHotUpdate(){
  if(location.protocol==='file:')return; // bundled offline fallback
  try{
