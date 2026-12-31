@@ -494,8 +494,10 @@ function update(dt){
  if(keys.ArrowLeft||keys.a)dx=-200;if(keys.ArrowRight||keys.d)dx=200;
  if(keys.ArrowUp||keys.w)dy=-200;if(keys.ArrowDown||keys.s)dy=200;
  const d=Math.hypot(dx,dy),sp=speedOf(p)*adminSpeed;
- if(d>14&&p.stun<=0){const tx=dx/d*sp;let ty=dy/d*sp;const _fly=/Pteranodon|Quetzal|Bird|Seagull/.test(animalOf(p).name);if(!_fly&&p.y<SURFACE_Y&&ty<0)ty=0;const k=frameK(p.slide>0?0.06:0.18,dt);p.vx+=(tx-p.vx)*k;p.vy+=(ty-p.vy)*k;p.face=dx>=0?1:-1}
- else{const dm=Math.pow(0.88,dt*60);p.vx*=dm;p.vy*=dm}
+ const _fly=/Pteranodon|Quetzal|Bird|Seagull/.test(animalOf(p).name);
+ const _air=!_fly&&p.y<SURFACE_Y;
+ if(d>14&&p.stun<=0){const tx=dx/d*sp,ty=dy/d*sp;const k=frameK(p.slide>0?0.06:0.18,dt);p.vx+=(tx-p.vx)*k;if(!_air)p.vy+=(ty-p.vy)*k;p.face=dx>=0?1:-1}
+ else{const dm=Math.pow(0.88,dt*60);p.vx*=dm;if(!_air)p.vy*=dm}
  moveEntity(p,dt);unstick(p);
  if(Math.hypot(p.vx,p.vy)>8)p.ang=Math.atan2(p.vy,p.vx);p.trail.push({x:p.x,y:p.y,t:simT});if(p.trail.length>36)p.trail.shift();
  const canFly=/Pteranodon|Quetzal|Bird|Seagull/.test(animalOf(p).name);
