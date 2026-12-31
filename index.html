@@ -60,8 +60,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
  <div class="bar"><i id="hpFill"></i><span id="hpText"></span></div>
  <div class="bar"><i id="xpFill"></i><span id="xpText"></span></div>
 </div>
-<div id="btns"><button id="skill" class="round">SKILL</button><button id="boost" class="round">BOOST</button></div>
-<div id="ver">花火進化 v3.9 · 20261231-proto61</div>
+<div id="btns"><button id="skill" class="round">技能</button><button id="boost" class="round">加速</button></div>
+<div id="ver">花火進化 v3.9 · 20261231-proto62</div>
 <div id="toast"></div>
 
 <div class="overlay" id="startOv"><div class="card" style="max-width:980px">
@@ -88,7 +88,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:sy
 </div><button class="closeBtn" id="adminClose">關閉</button></div></div>
 <div class="overlay" id="evoOv"><div class="card"><h1>進化！</h1><p id="evoText"></p><div class="choices" id="evoChoices"></div></div></div>
 <div class="overlay" id="treeOv"><div class="card"><h1>進化樹</h1><p>36 種動物 · 6 階 · 每種動物都有唔同技能</p><div id="treeGrid"></div><button class="closeBtn" id="tree關閉">關閉</button></div></div>
-<div class="overlay" id="skinOv"><div class="card"><h1>Skins</h1><p>Pick a skin. It stays on every evolution.</p><div class="choices" id="skinChoices"></div><button class="closeBtn" id="skin關閉">關閉</button></div></div>
+<div class="overlay" id="skinOv"><div class="card"><h1>皮膚</h1><p>揀一款皮膚，進化之後都會保留。</p><div class="choices" id="skinChoices"></div><button class="closeBtn" id="skin關閉">關閉</button></div></div>
 <div class="overlay" id="endOv"><div class="card"><h1 id="endTitle">俾人食咗！</h1><p id="endText"></p><button class="closeBtn" id="againBtn">再玩</button></div></div>
 
 <script>
@@ -254,7 +254,7 @@ const ANIMALS=[
 // tier 2
 {name:'Pufferfish',tier:2,col:'#e9c46a',skill:'Spike Inflate',type:'inflate',cd:11,desc:'Half damage, reflect + poison',next:[0,4]},
 {name:'Axolotl',tier:2,col:'#ffc8dd',skill:'Regen Pulse',type:'regen',cd:12,desc:'Heal 30% over 3s',next:[1,5]},
-{name:'Penguin',tier:2,col:'#4361ee',skill:'Ice Slide',type:'slide',cd:8,desc:'Fast slide, sharp turns',next:[2,4]},
+{name:'Penguin',tier:2,col:'#2b2d42',skill:'Ice Slide',type:'slide',cd:8,desc:'Fast slide, sharp turns',next:[2,4]},
 {name:'Octopus',tier:2,col:'#9d4edd',skill:'Ink Cloud',type:'ink',cd:10,desc:'Ink blinds chasers',next:[3,5]},
 {name:'Jellyfish',tier:2,col:'#ffafcc',skill:'Sting Drift',type:'sting',cd:10,desc:'Poison + slow nearby',next:[4,0]},
 {name:'Mantis Shrimp',tier:2,col:'#06d6a0',skill:'Punch Burst',type:'punch',cd:7,desc:'Dash punch, heavy hit',next:[5,3]},
@@ -345,7 +345,7 @@ function startGame(starterIdx){
  bots=[];food=[];projs=[];clouds=[];over=false;simT=0;moon={phase:'wait',t:45};
  for(let i=0;i<14;i++)spawnBot(1+i%4);
  for(let i=0;i<110;i++)spawnFood();
- hide('startOv');hide('endOv');setHudVisible(true);paused=false;document.getElementById('stopBtn').textContent='⏸ 停止';toast(animalOf(p).name+' · '+animalOf(p).skill);
+ hide('startOv');hide('endOv');setHudVisible(true);paused=false;document.getElementById('stopBtn').textContent='⏸ 停止';toast(zh(animalOf(p).name)+' · '+zh(animalOf(p).skill));
  updateHud(true);
 }
 function show(id){document.getElementById(id).style.display='grid'}
@@ -364,12 +364,12 @@ function checkEvolve(){
  if(p.xp>=XP_NEED[p.tier]){ // XP_NEED[tier] = need for tier+1
   paused=true;
   const cur=animalOf(p);
-  document.getElementById('evoText').textContent=cur.name+' can evolve to Tier '+(p.tier+1)+' — pick one:';
+  document.getElementById('evoText').textContent=zh(cur.name)+' 可以進化到第 '+(p.tier+1)+' 階 — 揀一隻：';
   const wrap=document.getElementById('evoChoices');wrap.innerHTML='';
   cur.next.forEach(nIdx=>{
    const a=ANIMALS[p.tier*6+nIdx];
    const btn=document.createElement('button');btn.className='choice';
-   btn.innerHTML=fishSvg(a.col,a.name)+'<b>'+a.name+'</b><span class="sk">'+a.skill+'</span><small>'+a.desc+'</small>';
+   btn.innerHTML=fishSvg(a.col,a.name)+'<b>'+zh(a.name)+'</b><span class="sk">'+zh(a.skill)+'</span><small>'+zhDesc(a.desc)+'</small>';
    btn.onclick=()=>evolveTo(nIdx);
    wrap.appendChild(btn);
   });
@@ -382,7 +382,7 @@ function evolveTo(nIdx){
  p.hp=Math.min(newMax,p.hp+(newMax-p.maxHp));p.maxHp=newMax;
  p.skillCd=0;p.invuln=Math.max(p.invuln,1);
  hide('evoOv');paused=false;
- toast('Evolved: '+animalOf(p).name+' · '+animalOf(p).skill);
+ toast('進化咗：'+zh(animalOf(p).name)+' · '+zh(animalOf(p).skill));
  updateHud(true);checkEvolve();
 }
 
@@ -405,7 +405,7 @@ function kill(e,src){
  if(src&&src.isPlayer){
    gainXp(Math.round(40+e.tier*45));
    if(animalOf(p).type==='chain')p.skillCd=Math.min(p.skillCd,1);
-   toast('Ate '+e.name+' (Tier '+e.tier+')');
+   toast('食咗 '+e.name+'（第 '+e.tier+' 階）');
  }else if(src){src.xp+=40+e.tier*45}
 }
 function gainXp(n){
@@ -510,7 +510,7 @@ function update(dt){
  moon.t-=dt;
  if(moon.t<=0){
   if(moon.phase==='wait'){moon.phase='blood';moon.t=25;p.maxHp=maxHpOf(p.tier)*1.1;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*0.1);toast('血月 · x1.5 XP')}
-  else{moon.phase='wait';moon.t=65;p.maxHp=maxHpOf(p.tier);p.hp=Math.min(p.hp,p.maxHp);toast('Blood Moon ended')}
+  else{moon.phase='wait';moon.t=65;p.maxHp=maxHpOf(p.tier);p.hp=Math.min(p.hp,p.maxHp);toast('血月結束')}
  }
  tickEntity(p,dt);
  // player movement toward pointer target (world coords)
@@ -764,7 +764,7 @@ function update(dt){
 function endGame(){
  over=true;paused=true;setHudVisible(false);
  document.getElementById('endTitle').textContent=p.tier>=6?'頂級傳說！':'俾人食咗！';
- document.getElementById('endText').textContent=animalOf(p).name+' · Tier '+p.tier+' · '+Math.floor(p.xp)+' XP';
+ document.getElementById('endText').textContent=zh(animalOf(p).name)+' · 第 '+p.tier+' 階 · '+Math.floor(p.xp)+' 經驗';
  show('endOv');
 }
 
@@ -793,57 +793,87 @@ function drawAnimal(e,sx,sy){
  if(/Mosasaurus/.test(nm0)){bw=r*3.6;bh=r*1.15}
  if(/Octopus|Squid/.test(nm0)){bw=r*1.9;bh=r*1.9}
  const dark='rgba(0,0,0,.18)';
- const _noTail=/Octopus|Squid|蝌蚪|Stingray|Sunfish|Jellyfish|Kraken|Hermit Crab|Seahorse/.test(nm0);
+ const _fish=/小丑魚|北極鱈魚|Pufferfish|Lionfish|Eel|Stingray|Swordfish|Hammerhead|Anglerfish|Barracuda|Great White|Sunfish|Tiger Shark|Megalodon|Seahorse/.test(nm0);
+ const _noTail=!_fish; // proto62: non-fish get NO fish tail/fins, own organs instead
  // tail fin behind (top-down fan, wagging)
  if(!_noTail){
  x.save();x.translate(-bw*0.46,0);x.rotate(wag);
  x.fillStyle=finCol;
- x.beginPath();x.moveTo(0,0);
- x.quadraticCurveTo(-r*0.8,-r*0.75,-r*1.0,-r*0.62);
- x.quadraticCurveTo(-r*0.65,0,-r*1.0,r*0.62);
- x.quadraticCurveTo(-r*0.8,r*0.75,0,0);x.closePath();x.fill();
+ x.beginPath();
+ if(/Great White|Tiger Shark|Megalodon|Hammerhead/.test(nm0)){x.moveTo(0,0);x.quadraticCurveTo(-r*0.55,-r*0.55,-r*1.05,-r*0.95);x.quadraticCurveTo(-r*0.6,-r*0.15,-r*0.55,0);x.quadraticCurveTo(-r*0.6,r*0.15,-r*1.05,r*0.95);x.quadraticCurveTo(-r*0.55,r*0.55,0,0)}
+ else if(/Eel/.test(nm0)){x.moveTo(0,-r*0.22);x.quadraticCurveTo(-r*1.1,-r*0.28,-r*1.5,0);x.quadraticCurveTo(-r*1.1,r*0.28,0,r*0.22)}
+ else{x.moveTo(0,0);x.quadraticCurveTo(-r*0.8,-r*0.75,-r*1.0,-r*0.62);x.quadraticCurveTo(-r*0.65,0,-r*1.0,r*0.62);x.quadraticCurveTo(-r*0.8,r*0.75,0,0)}
+ x.closePath();x.fill();
  x.restore();}
  // symmetric side fins / flippers (top-down)
  const flap=Math.sin(simT*8+(e.idx||0))*0.18;
  if(!_noTail)[-1,1].forEach(sd=>{
   x.save();x.translate(bw*0.02,sd*bh*0.46);x.rotate(sd*(0.7+flap));
   x.fillStyle=finCol;
-  x.beginPath();x.ellipse(r*0.32,0,r*0.48,r*0.18,0,0,Math.PI*2);x.fill();
+  x.beginPath();
+  if(/Great White|Tiger Shark|Megalodon|Hammerhead|Swordfish/.test(nm0)){x.moveTo(-r*0.25,0);x.quadraticCurveTo(r*0.35,-r*0.12,r*0.85,0);x.quadraticCurveTo(r*0.3,r*0.22,-r*0.25,r*0.18)}
+  else x.ellipse(r*0.32,0,r*0.48,r*0.18,0,0,Math.PI*2);
+  x.fill();
   x.restore();});
+ // proto62 own organs (behind body): flippers/legs/flukes/tentacles, never fish fins
+ x.fillStyle=finCol;x.strokeStyle=finCol;
+ const _flip=(fx,fy,len,wid,ang)=>{[-1,1].forEach(sd=>{x.save();x.translate(fx,sd*fy);x.rotate(sd*ang);x.beginPath();x.ellipse(len*0.45,0,len*0.55,wid,0,0,Math.PI*2);x.fill();x.restore()})};
+ const _legs=(n,x0,dx,len)=>{x.lineWidth=r*0.13;x.lineCap='round';[-1,1].forEach(sd=>{for(let i=0;i<n;i++){x.beginPath();x.moveTo(x0-i*dx,sd*bh*0.4);x.quadraticCurveTo(x0-i*dx-r*0.15,sd*(bh*0.4+len*0.6),x0-i*dx-r*0.4,sd*(bh*0.4+len));x.stroke()}})};
+ const _flukes=(col)=>{x.save();x.translate(-bw*0.44,0);x.rotate(wag*0.7);x.fillStyle=col;[-1,1].forEach(sd=>{x.save();x.rotate(sd*0.85);x.beginPath();x.ellipse(-r*0.55,0,r*0.62,r*0.26,0,0,Math.PI*2);x.fill();x.restore()});x.restore()};
+ if(/Sea Turtle/.test(nm0)){_flip(bw*0.28,bh*0.42,r*0.95,r*0.24,0.75);_flip(-bw*0.3,bh*0.42,r*0.7,r*0.2,2.25)}
+ else if(/Penguin/.test(nm0)){_flip(bw*0.05,bh*0.44,r*0.95,r*0.2,0.95)}
+ else if(/Walrus/.test(nm0)){_flip(bw*0.22,bh*0.44,r*0.85,r*0.26,0.8);_flip(-bw*0.32,bh*0.4,r*0.65,r*0.22,2.3)}
+ else if(/Beluga|Dolphin|Narwhal|Orca|Blue Whale/.test(nm0)){const _ac=/Beluga/.test(nm0)?'#a8c3cf':finCol;x.fillStyle=_ac;_flukes(_ac);x.fillStyle=_ac;_flip(bw*0.12,bh*0.44,r*0.8,r*0.2,0.85)}
+ else if(/Crocodile|Komodo|Mosasaurus/.test(nm0)){_flip(bw*0.3,bh*0.44,r*0.7,r*0.2,0.9);_flip(-bw*0.28,bh*0.44,r*0.7,r*0.2,2.2);
+  x.save();x.translate(-bw*0.46,0);x.rotate(wag*0.6);x.fillStyle=finCol;x.beginPath();x.moveTo(0,-bh*0.24);x.quadraticCurveTo(-r*0.95,-bh*0.08,-r*1.35,0);x.quadraticCurveTo(-r*0.95,bh*0.08,0,bh*0.24);x.closePath();x.fill();x.restore()}
+ else if(/Axolotl/.test(nm0)){_legs(2,bw*0.25,r*0.75,r*0.5);
+  x.save();x.translate(-bw*0.42,0);x.rotate(wag*0.8);x.fillStyle='rgba(255,143,171,.55)';x.beginPath();x.moveTo(0,-bh*0.42);x.quadraticCurveTo(-r*1.3,-bh*0.3,-r*1.7,0);x.quadraticCurveTo(-r*1.3,bh*0.3,0,bh*0.42);x.closePath();x.fill();x.restore()}
+ else if(/蝦|Mantis Shrimp|Hermit Crab/.test(nm0)){_legs(3,bw*0.3,r*0.42,r*0.55)}
  // chunky rounded-rectangle body, flat colour, no outline
  x.shadowBlur=0;x.fillStyle=bodyCol;
  const rr=bh*0.42;
  x.beginPath();x.roundRect(-bw/2,-bh/2,bw,bh,rr);x.fill();
  if(danger){x.strokeStyle='#ff3344';x.lineWidth=r*0.14;x.stroke()}
- // soft top shading stripe down spine
- x.fillStyle=dark;
+ if(_fish){x.fillStyle=dark;
  x.beginPath();x.roundRect(-bw*0.42,-bh*0.16,bw*0.84,bh*0.32,bh*0.16);x.fill();
- // head cap slightly lighter
  x.fillStyle='rgba(255,255,255,.16)';
- x.beginPath();x.roundRect(bw*0.18,-bh/2,bw*0.32,bh,[0,rr,rr,0]);x.fill();
+ x.beginPath();x.roundRect(bw*0.18,-bh/2,bw*0.32,bh,[0,rr,rr,0]);x.fill()}
  // species features (pic per animal)
  x.fillStyle=finCol;x.strokeStyle=finCol;
  const nm=a.name;
  if(/Puffer/.test(nm)){x.lineWidth=3;for(let i=0;i<10;i++){const t=i/10*Math.PI*2;x.beginPath();x.moveTo(Math.cos(t)*r*1.05,Math.sin(t)*r*0.68);x.lineTo(Math.cos(t)*r*1.45,Math.sin(t)*r*1.05);x.stroke()}x.fillStyle='rgba(0,0,0,.35)';[[-0.6,-0.3],[-0.1,0.35],[0.4,-0.35],[0.7,0.25],[0,0]].forEach(d=>{x.beginPath();x.arc(r*d[0],r*d[1],r*0.12,0,Math.PI*2);x.fill()})}
  else if(/Lionfish/.test(nm)){x.fillStyle='rgba(255,255,255,.85)';[-0.7,-0.35,0,0.35,0.7].forEach(o=>{x.beginPath();x.ellipse(r*o,0,r*0.11,r*0.68,0,0,Math.PI*2);x.fill()});x.strokeStyle=finCol;x.lineWidth=3;[-1,1].forEach(sd=>{for(let i=0;i<4;i++){x.beginPath();x.moveTo(r*0.3,sd*r*0.55);x.lineTo(r*(0.05-i*0.22),sd*r*1.25);x.stroke()}})}
- else if(/Turtle/.test(nm)){x.beginPath();x.ellipse(-r*0.1,0,r*0.85,r*0.6,0,0,Math.PI*2);x.fill();x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=2;x.beginPath();x.moveTo(-r*0.9,0);x.lineTo(r*0.7,0);x.moveTo(-r*0.1,-r*0.58);x.lineTo(-r*0.1,r*0.58);x.stroke()}
+ else if(/Turtle/.test(nm)){x.fillStyle='#1f7a6d';x.beginPath();x.ellipse(-bw*0.04,0,bw*0.42,bh*0.46,0,0,Math.PI*2);x.fill();
+ x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=2.5;[-0.55,-0.18,0.18].forEach(o=>{x.beginPath();x.moveTo(r*o,-bh*0.4);x.quadraticCurveTo(r*(o+0.16),0,r*o,bh*0.4);x.stroke()});
+ x.beginPath();x.ellipse(-bw*0.04,0,bw*0.2,bh*0.24,0,0,Math.PI*2);x.stroke();
+ x.fillStyle='#57b8a2';x.beginPath();x.ellipse(bw*0.52,0,r*0.34,r*0.3,0,0,Math.PI*2);x.fill()}
  else if(/Octopus|Squid/.test(nm)){x.lineWidth=r*0.16;x.lineCap='round';for(let i=0;i<5;i++){x.beginPath();x.moveTo(-r*0.7,-r*0.4+i*r*0.2);x.quadraticCurveTo(-r*1.5,-r*0.5+i*r*0.25+Math.sin(simT*6+i)*r*0.12,-r*1.8,-r*0.4+i*r*0.2);x.stroke()}}
  else if(/Narwhal|Swordfish/.test(nm)){x.beginPath();x.moveTo(r*1.05,-r*0.08);x.lineTo(r*2.1,-r*0.28);x.lineTo(r*1.05,r*0.12);x.closePath();x.fill()}
- else if(/Axolotl/.test(nm)){x.fillStyle='#ff8fab';[-1,1].forEach(sd=>{for(let i=0;i<3;i++){x.beginPath();x.ellipse(r*(0.72-i*0.16),sd*r*(0.62+i*0.1),r*0.36,r*0.1,sd*(0.5+i*0.35),0,Math.PI*2);x.fill()}})}
+ else if(/Axolotl/.test(nm)){x.strokeStyle='#ff5d8f';x.lineCap='round';[-1,1].forEach(sd=>{for(let i=0;i<3;i++){x.lineWidth=r*0.15;x.beginPath();x.moveTo(bw*0.34,sd*bh*0.3);x.quadraticCurveTo(bw*0.32,sd*bh*(0.58+i*0.13),bw*(0.24-i*0.06),sd*bh*(0.74+i*0.11));x.stroke()}});
+ x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.ellipse(bw*0.05,0,bw*0.34,bh*0.3,0,0,Math.PI*2);x.fill()}
  else if(/Crocodile|Komodo/.test(nm)){x.fillRect(r*0.75,-r*0.22,r*0.75,r*0.44);x.fillStyle='rgba(0,0,0,.3)';for(let i=0;i<5;i++){x.beginPath();x.arc(r*(-0.7+i*0.35),0,r*0.13,0,Math.PI*2);x.fill()}x.fillStyle='#fff';[-1,1].forEach(sd=>{for(let i=0;i<4;i++){x.beginPath();x.moveTo(r*(0.85+i*0.16),sd*r*0.2);x.lineTo(r*(0.93+i*0.16),sd*r*0.38);x.lineTo(r*(1.01+i*0.16),sd*r*0.2);x.fill()}});if(/Komodo/.test(nm)){x.strokeStyle='#e63946';x.lineWidth=3;x.beginPath();x.moveTo(r*1.5,0);x.lineTo(r*1.85,0);x.moveTo(r*1.85,0);x.lineTo(r*2.05,-r*0.16);x.moveTo(r*1.85,0);x.lineTo(r*2.05,r*0.16);x.stroke()}}
- else if(/Penguin/.test(nm)){x.fillStyle='#fff';x.beginPath();x.ellipse(r*0.1,0,r*0.85,r*0.5,0,0,Math.PI*2);x.fill();x.fillStyle='#ffb703';x.beginPath();x.moveTo(r*1.05,-r*0.1);x.lineTo(r*1.45,0);x.lineTo(r*1.05,r*0.14);x.fill()}
- else if(/蝦/.test(nm)){x.strokeStyle=finCol;x.lineWidth=2;for(let i=0;i<3;i++){x.beginPath();x.moveTo(r*0.8,-r*0.3);x.quadraticCurveTo(r*1.6,-r*(0.7+i*0.25),r*2.0,-r*(0.4+i*0.3));x.stroke()}}
+ else if(/Penguin/.test(nm)){x.fillStyle='#fff';x.beginPath();x.ellipse(r*0.1,0,r*0.85,r*0.5,0,0,Math.PI*2);x.fill();x.fillStyle='#ffb703';x.beginPath();x.moveTo(bw*0.44,-r*0.12);x.lineTo(bw*0.66,0);x.lineTo(bw*0.44,r*0.12);x.fill();[-1,1].forEach(sd=>{x.beginPath();x.ellipse(-bw*0.5,sd*bh*0.24,r*0.3,r*0.13,sd*0.35,0,Math.PI*2);x.fill()})}
+ else if(/蝦/.test(nm)){x.strokeStyle='rgba(231,111,81,.85)';x.lineWidth=r*0.13;
+ [-0.72,-0.34,0.04,0.42].forEach(o=>{x.beginPath();x.moveTo(r*o,-bh*0.44);x.quadraticCurveTo(r*(o+0.14),0,r*o,bh*0.44);x.stroke()});
+ x.fillStyle=finCol;[-1,1].forEach(sd=>{x.beginPath();x.moveTo(-bw*0.42,sd*r*0.1);x.quadraticCurveTo(-bw*0.72,sd*r*0.62,-bw*0.86,sd*r*0.72);x.quadraticCurveTo(-bw*0.62,sd*r*0.22,-bw*0.42,sd*r*0.28);x.closePath();x.fill()});
+ x.beginPath();x.moveTo(bw*0.44,-r*0.12);x.lineTo(bw*0.68,0);x.lineTo(bw*0.44,r*0.12);x.closePath();x.fill();
+ x.strokeStyle=finCol;x.lineWidth=2.5;[-1,1].forEach(sd=>{for(let i=0;i<2;i++){x.beginPath();x.moveTo(bw*0.4,sd*r*0.22);x.quadraticCurveTo(bw*0.85,sd*r*(0.75+i*0.35),bw*1.05,sd*r*(0.55+i*0.45));x.stroke()}})}
  else if(/Stingray/.test(nm)){x.beginPath();x.moveTo(r*1.15,0);x.quadraticCurveTo(r*0.2,-r*1.45,-r*0.85,-r*0.55);x.quadraticCurveTo(-r*1.05,0,-r*0.85,r*0.55);x.quadraticCurveTo(r*0.2,r*1.45,r*1.15,0);x.fill();x.strokeStyle=finCol;x.lineWidth=3;x.beginPath();x.moveTo(-r*0.9,0);x.quadraticCurveTo(-r*1.7,Math.sin(simT*5)*r*0.25,-r*2.4,Math.sin(simT*5+1)*r*0.4);x.stroke();x.fillStyle='rgba(255,255,255,.5)';[[-0.2,-0.45],[0.25,0.4],[-0.45,0.25]].forEach(d=>{x.beginPath();x.arc(r*d[0],r*d[1],r*0.1,0,Math.PI*2);x.fill()})}
  else if(/Sunfish/.test(nm)){x.beginPath();x.ellipse(0,0,r*1.05,r*1.0,0,0,Math.PI*2);x.fill();[-1,1].forEach(sd=>{x.beginPath();x.ellipse(-r*0.55,sd*r*0.95,r*0.42,r*0.2,sd*0.6,0,Math.PI*2);x.fill()});x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(r*0.25,0,r*0.55,r*0.6,0,0,Math.PI*2);x.fill()}
  else if(/Orca/.test(nm)){x.fillStyle='#fff';[-1,1].forEach(sd=>{x.beginPath();x.ellipse(r*0.62,sd*r*0.42,r*0.34,r*0.16,sd*0.25,0,Math.PI*2);x.fill()});x.beginPath();x.ellipse(-r*0.95,0,r*0.3,r*0.34,0,0,Math.PI*2);x.fill();x.fillStyle='#495057';x.beginPath();x.moveTo(-r*0.35,0);x.lineTo(r*0.25,-r*0.14);x.lineTo(r*0.25,r*0.14);x.closePath();x.fill()}
  else if(/Beluga/.test(nm)){x.fillStyle='rgba(173,181,189,.55)';x.beginPath();x.ellipse(r*0.72,0,r*0.42,r*0.46,0,0,Math.PI*2);x.fill();x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=2.5;x.beginPath();x.arc(r*0.78,0,r*0.3,-1.1,1.1);x.stroke()}
  else if(/Whale/.test(nm)){x.strokeStyle='rgba(255,255,255,.65)';x.lineWidth=2.5;[-0.45,-0.2,0.05,0.3].forEach(o=>{x.beginPath();x.moveTo(r*o,-r*0.55);x.quadraticCurveTo(r*(o+0.18),0,r*o,r*0.55);x.stroke()});x.fillStyle=finCol;x.beginPath();x.moveTo(-r*0.95,0);x.lineTo(-r*0.55,-r*0.16);x.lineTo(-r*0.55,r*0.16);x.closePath();x.fill()}
  else if(/Eel/.test(nm)){x.strokeStyle='#fff200';x.lineWidth=2.5;x.beginPath();x.moveTo(-r*0.8,r*0.3);x.lineTo(-r*0.3,-r*0.1);x.lineTo(r*0.1,r*0.3);x.lineTo(r*0.6,-r*0.15);x.stroke()}
- else if(/小丑魚/.test(nm)){x.fillStyle='#fff';x.strokeStyle='#1e293b';x.lineWidth=2;[-0.45,0.05,0.55].forEach(o=>{x.beginPath();x.ellipse(r*o,0,r*0.16,r*0.66,0,0,Math.PI*2);x.fill();x.stroke()})}
- else if(/蝌蚪/.test(nm)){x.strokeStyle='rgba(163,177,138,.8)';x.lineWidth=r*0.22;x.lineCap='round';x.beginPath();x.moveTo(-r*0.8,0);x.quadraticCurveTo(-r*1.7,Math.sin(simT*8)*r*0.3,-r*2.3,Math.sin(simT*8+1)*r*0.45);x.stroke()}
+ else if(/小丑魚/.test(nm)){x.save();x.beginPath();x.roundRect(-bw/2,-bh/2,bw,bh,rr);x.clip();
+ [-0.62,0.02,0.62].forEach(o=>{x.fillStyle='#1e293b';x.fillRect(r*o-r*0.17,-bh/2,r*0.34,bh);x.fillStyle='#fff';x.fillRect(r*o-r*0.12,-bh/2,r*0.24,bh)});x.restore()}
+ else if(/蝌蚪/.test(nm)){x.strokeStyle='rgba(163,177,138,.75)';x.lineWidth=r*0.3;x.lineCap='round';x.beginPath();x.moveTo(-bw*0.35,0);x.quadraticCurveTo(-r*1.6,Math.sin(simT*8)*r*0.32,-r*2.2,Math.sin(simT*8+1)*r*0.45);x.stroke();
+ x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(bw*0.12,0,bw*0.3,bh*0.3,0,0,Math.PI*2);x.fill()}
  else if(/北極鱈魚/.test(nm)){x.fillStyle='rgba(100,116,139,.65)';[[-0.6,-0.25],[-0.1,0.3],[0.35,-0.3],[0.65,0.22]].forEach(d=>{x.beginPath();x.arc(r*d[0],r*d[1],r*0.24,0,Math.PI*2);x.fill()});
   x.strokeStyle='#1e293b';x.lineWidth=3;[-0.5,0,0.5].forEach(o=>{x.beginPath();x.arc(r*o,-r*0.62,r*0.28,Math.PI,0);x.stroke()})}
- else if(/Great White/.test(nm)){x.fillStyle='#fff';x.beginPath();x.ellipse(r*0.72,0,r*0.5,r*0.52,0,0,Math.PI*2);x.fill();x.fillStyle='#6c757d';x.beginPath();x.moveTo(-r*0.25,0);x.lineTo(r*0.35,-r*0.16);x.lineTo(r*0.35,r*0.16);x.closePath();x.fill();x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=2.5;[-1,1].forEach(sd=>{for(let i=0;i<3;i++){x.beginPath();x.moveTo(r*(0.28-i*0.14),sd*r*0.38);x.lineTo(r*(0.2-i*0.14),sd*r*0.62);x.stroke()}});x.fillStyle='#fff';for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(r*1.18,i*r*0.16-r*0.07);x.lineTo(r*1.38,i*r*0.16);x.lineTo(r*1.18,i*r*0.16+r*0.07);x.fill()}}
+ else if(/Great White/.test(nm)){x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.ellipse(bw*0.34,0,bw*0.15,bh*0.28,0,0,Math.PI*2);x.fill();
+ x.fillStyle='#5b6770';x.beginPath();x.moveTo(-bw*0.14,0);x.quadraticCurveTo(bw*0.08,-bh*0.2,bw*0.3,0);x.quadraticCurveTo(bw*0.08,bh*0.2,-bw*0.14,0);x.fill();
+ x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=2.5;[-1,1].forEach(sd=>{for(let i=0;i<3;i++){x.beginPath();x.moveTo(bw*(0.22-i*0.06),sd*bh*0.28);x.lineTo(bw*(0.18-i*0.06),sd*bh*0.46);x.stroke()}});
+ x.fillStyle='#fff';for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(bw*0.47,i*r*0.15-r*0.06);x.lineTo(bw*0.58,i*r*0.15);x.lineTo(bw*0.47,i*r*0.15+r*0.06);x.fill()}}
  else if(/Barracuda/.test(nm)){x.beginPath();x.moveTo(r*0.85,-r*0.3);x.lineTo(r*1.75,0);x.lineTo(r*0.85,r*0.3);x.closePath();x.fill();x.fillStyle='rgba(255,255,255,.9)';x.fillRect(-r*1.05,-r*0.09,r*1.9,r*0.18);x.fillStyle='#fff';[-1,1].forEach(sd=>{for(let i=0;i<3;i++){x.beginPath();x.moveTo(r*(1.05+i*0.2),sd*r*(0.2-i*0.05));x.lineTo(r*(1.13+i*0.2),sd*r*(0.36-i*0.05));x.lineTo(r*(1.21+i*0.2),sd*r*(0.2-i*0.05));x.fill()}})}
  else if(/Mosasaurus/.test(nm)){x.fillStyle='rgba(0,0,0,.35)';for(let i=0;i<6;i++){x.beginPath();x.arc(r*(-1.2+i*0.42),0,r*0.13,0,Math.PI*2);x.fill()}[-1,1].forEach(sd=>{x.save();x.translate(r*0.55,sd*r*0.72);x.rotate(sd*0.85);x.fillStyle=finCol;x.beginPath();x.ellipse(r*0.35,0,r*0.62,r*0.24,0,0,Math.PI*2);x.fill();x.restore()});x.fillStyle='#fff';[-1,1].forEach(sd=>{for(let i=0;i<5;i++){x.beginPath();x.moveTo(r*(0.95+i*0.17),sd*r*0.26);x.lineTo(r*(1.03+i*0.17),sd*r*0.46);x.lineTo(r*(1.11+i*0.17),sd*r*0.26);x.fill()}})}
  else if(/Seahorse/.test(nm)){x.strokeStyle=finCol;x.lineWidth=r*0.2;x.lineCap='round';x.beginPath();x.moveTo(-r*0.7,0);x.quadraticCurveTo(-r*1.6,r*0.5,-r*1.3,-r*0.35);x.stroke();x.fillStyle='rgba(0,0,0,.3)';[-0.6,-0.2,0.2,0.6].forEach(o=>x.fillRect(r*o,-r*0.62,r*0.12,r*1.24));x.fillStyle=finCol;x.beginPath();x.moveTo(r*1.0,-r*0.1);x.lineTo(r*1.65,0);x.lineTo(r*1.0,r*0.12);x.fill();[-1,1].forEach(sd=>{x.beginPath();x.ellipse(r*0.15,sd*r*0.85,r*0.4,r*0.16,sd*0.7,0,Math.PI*2);x.fill()})}
@@ -1047,11 +1077,11 @@ function updateHud(force){
  const cur=XP_NEED[p.tier-1],next=p.tier<6?XP_NEED[p.tier]:null;
  const apex=p.tier>=6?1+Math.floor(Math.max(0,p.xp-XP_NEED[5])/500):0; // proto59 Apex Lv, HUD title/score only
  document.getElementById('xpFill').style.width=(next?clamp((p.xp-cur)/(next-cur)*100,0,100):((p.xp-XP_NEED[5])%500)/5)+'%';
- document.getElementById('xpText').textContent=a.name+' · Tier '+p.tier+' · '+Math.floor(p.xp)+(next?' / '+next+' XP':' XP · 👑 Apex Lv '+apex);
+ document.getElementById('xpText').textContent=zh(a.name)+' · 第 '+p.tier+' 階 · '+Math.floor(p.xp)+(next?' / '+next+' 經驗':' 經驗 · 👑 頂級 Lv '+apex);
  const sk=document.getElementById('skill');
  const _si=SKILL_ICON[a.type]||SKILL_ICON.dash;
  if(sk._type!==a.type){sk._type=a.type;sk.style.background='radial-gradient(circle at 35% 30%,'+_si[1]+','+_si[2]+')'}
- sk.innerHTML=(p.skillCd>0?'<span style="font-size:26px">'+Math.ceil(p.skillCd)+'</span>':_si[0])+'<span style="display:block;font-size:10px;margin-top:1px">'+a.skill+'</span>';
+ sk.innerHTML=(p.skillCd>0?'<span style="font-size:26px">'+Math.ceil(p.skillCd)+'</span>':_si[0])+'<span style="display:block;font-size:10px;margin-top:1px">'+zh(a.skill)+'</span>';
  sk.disabled=p.skillCd>0||paused;
  document.getElementById('boost').disabled=p.boostCd>0||paused;
  const moonEl=document.getElementById('moon');
@@ -1119,18 +1149,21 @@ function buildStart(){
  const top=[['ieatspeeed1',265554],['alfa_bear10',240909],['itzremy',214382],['heymilo09',204722]];
  document.getElementById('menuTop').innerHTML=top.map((r,i)=>(i+1)+'. '+r[0]+' <span style="float:right;color:#7bdff2">'+r[1]+'</span>').join('<br>');
  let saved=null;try{saved=JSON.parse(localStorage.getItem('se-saved')||'null')}catch(e){}
- document.getElementById('savedRun').innerHTML=saved?('你嘅存檔<br><span style="font-size:22px">'+saved.name+' · Tier '+saved.tier+'</span><br>'+saved.xp+' XP'):'未有存檔<br><span style="font-size:20px">開始第一次進化</span>';
+ document.getElementById('savedRun').innerHTML=saved?('你嘅存檔<br><span style="font-size:22px">'+zh(saved.name)+' · 第 '+saved.tier+' 階'+'</span><br>'+saved.xp+' 經驗'):'未有存檔<br><span style="font-size:20px">開始第一次進化</span>';
  const wrap=document.getElementById('startChoices');wrap.innerHTML='';
  ANIMALS.slice(0,6).forEach((a,i)=>{
   const btn=document.createElement('button');btn.className='choice';
-  btn.innerHTML=fishSvg(a.col,a.name)+'<b>'+a.name+'</b><span class="sk">'+a.skill+'</span><small>'+a.desc+'</small>';
+  btn.innerHTML=fishSvg(a.col,a.name)+'<b>'+zh(a.name)+'</b><span class="sk">'+zh(a.skill)+'</span><small>'+zhDesc(a.desc)+'</small>';
   btn.onclick=()=>startGame(i);
   wrap.appendChild(btn);
  });
 }
 const ZH={'Pufferfish':'河豚','Axolotl':'墨西哥鯰','Penguin':'企鵝','Octopus':'八爪魚','Lionfish':'獅子魚','Electric Eel':'電鰻','Stingray':'魔鬼魚','Swordfish':'劍魚','Sea Turtle':'海龜','Barracuda':'梭子魚','Giant Squid':'巨型魷魚','Beluga':'白鯨','Great White':'大白鯊','Crocodile':'鱷魚','Narwhal':'獨角鯨','Sunfish':'翻車魚','Orca':'殺人鯨','Komodo Dragon':'科摩多龍','Blue Whale':'藍鯨','Mosasaurus':'滄龍',
 'Dart Dash':'疾衝','Mud Camo':'泥沼偽裝','Frost Ring':'冰霜環','Snap Dodge':'彈跳閃避','Spike Inflate':'刺脹','Regen Pulse':'再生脈衝','Ice Slide':'冰上滑行','Ink Cloud':'墨雲','Venom Quills':'毒刺','Shock Arc':'電擊弧','Sand Bury':'埋沙伏擊','Bleed Lunge':'流血突刺','Shell Guard':'龜殼守護','Chain Bite':'連環咬','Tentacle Grab':'觸手抓取','Sonar Ping':'聲納探測','Blood Frenzy':'血腥狂暴','Death Roll':'死亡翻滾','Ice Lance':'冰槍','Sun Heal':'日光治療','Grab & Throw':'抓擲','Venom Spit':'毒液噴吐','Vortex Song':'漩渦之歌','Apex Roar':'頂級咆哮','Seahorse':'海馬','Hermit Crab':'寄居蟹','Jellyfish':'水母','Mantis Shrimp':'螳螂蝦','Hammerhead':'錘頭鯊','Anglerfish':'鮟鱇魚','Dolphin':'海豚','Moray Eel':'海鱔','Tiger Shark':'虎鯊','Walrus':'海象','Megalodon':'巨齒鯊','Kraken':'北海巨妖','Bubble Shield':'泡泡盾','Shell Snap':'殼鉗夾','Sting Drift':'毒觸漂流','Punch Burst':'爆拳','Hammer Sweep':'錘頭橫掃','Lure Light':'誘餌燈','Echo Dash':'回聲疾衝','Ambush Bite':'伏擊咬','Riptide Spin':'激流旋轉','Tusk Slam':'象牙重擊','Devour':'吞噬','Maelstrom':'大漩渦'};
+Object.assign(ZH,{'Classic':'經典','Neon Sparkle':'霓虹花火','Golden':'金色','Galaxy':'星河'});
+const DESC_ZH={'Burst forward, brief invulnerable':'向前疾衝，短暫無敵','Invisible 3s, bots lose you':'隱形 3 秒，敵人跟唔到','Slow nearby enemies 50%':'附近敵人減速 50%','Leap back, invulnerable':'向後彈跳，無敵','Bubble blocks damage 2s':'泡泡擋傷 2 秒','Snap nearby + brief guard':'夾附近敵人＋短暫守護','Half damage, reflect + poison':'半傷、反彈＋中毒','Heal 30% over 3s':'3 秒回復 30%','Fast slide, sharp turns':'快速滑行，急轉彎','Ink blinds chasers':'墨汁令追兵睇唔到','Poison + slow nearby':'附近中毒＋減速','Dash punch, heavy hit':'衝拳重擊','Poison all nearby':'附近全部中毒','Stun nearby 1.5s':'附近暈眩 1.5 秒','Hide, next bite x3':'埋伏，下一咬 x3','Piercing lunge, bleed':'穿刺突進，流血','Sweep AoE + knockback':'橫掃範圍＋擊退','Lure prey in, blind them':'引獵物埋嚟並致盲','70% less damage 3s':'3 秒減傷 70%','Snap bite, kill refunds cd':'快咬，擊殺退冷卻','Pull nearest prey in':'拉最近獵物埋嚟','Reveal all, prey slowed':'顯示全部，獵物減速','Dash + echo slows prey':'疾衝＋回聲減速獵物','Lunge bite, bleed':'突進咬，流血','+Speed +damage 5s':'5 秒加速加攻','Spin AoE heavy damage':'旋轉範圍重傷','Shoot slowing lance':'射出減速冰槍','Heal 40%, cleanse poison':'回復 40%，解毒','Pull in + spin damage':'拉入＋旋轉傷害','Slam AoE, stun nearby':'範圍重擊，附近暈眩','Grab nearest, hurl it':'捉住最近敵人掟走','Ranged stacking venom':'遠程疊毒','Pull prey, push predators':'拉獵物，推開捕食者','Fear all nearby, they flee':'附近全部驚慌逃走','Huge bite, heal on hit':'巨咬，命中回復','Giant vortex + stun':'巨型漩渦＋暈眩'};
 function zh(t){return ZH[t]||t}
+function zhDesc(t){return DESC_ZH[t]||t}
 function buildTree(){
  const grid=document.getElementById('treeGrid');grid.innerHTML='';
  for(let t=1;t<=6;t++){
@@ -1139,7 +1172,7 @@ function buildTree(){
   ANIMALS.filter(a=>a.tier===t).forEach(a=>{
    const node=document.createElement('div');
    node.className='node'+(p&&animalOf(p)===a?' cur':'');
-   node.innerHTML='<b style="color:'+a.col+'">'+zh(a.name)+'</b><span class="sk">'+zh(a.skill)+'</span><br>'+a.desc+
+   node.innerHTML='<b style="color:'+a.col+'">'+zh(a.name)+'</b><span class="sk">'+zh(a.skill)+'</span><br>'+zhDesc(a.desc)+
     (a.next.length?'<br>→ '+a.next.map(n=>zh(ANIMALS[t*6+n].name)).join(' / '):'<br>頂級');
    col.appendChild(node);
   });
@@ -1150,8 +1183,8 @@ let treeWasPaused=true;
 document.getElementById('treeBtn').onclick=()=>{treeWasPaused=paused;paused=true;buildTree();show('treeOv')};
 function buildSkins(){const box=document.getElementById('skinChoices');box.innerHTML='';
  SKINS.forEach((sk,i)=>{const b=document.createElement('button');b.className='choice';
-  b.innerHTML='<div class="dot" style="background:'+(sk.body||'#ff9f43')+';border-color:'+(sk.fin||'#fff')+'"></div><b>'+sk.name+'</b><small>'+(i===skinIdx?'Equipped ✓':'Tap to equip')+'</small>';
-  b.onclick=()=>{skinIdx=i;localStorage.setItem('se-skin',i);buildSkins();toast('Skin: '+sk.name)};box.appendChild(b)})}
+  b.innerHTML='<div class="dot" style="background:'+(sk.body||'#ff9f43')+';border-color:'+(sk.fin||'#fff')+'"></div><b>'+sk.name+'</b><small>'+(i===skinIdx?'已裝備 ✓':'撳嚟裝備')+'</small>';
+  b.onclick=()=>{skinIdx=i;localStorage.setItem('se-skin',i);buildSkins();toast('皮膚：'+zh(sk.name))};box.appendChild(b)})}
 let skinWasPaused=false;
 document.getElementById('skin關閉').onclick=()=>{hide('skinOv');paused=skinWasPaused};
 document.getElementById('tree關閉').onclick=()=>{hide('treeOv');paused=(!p||over||document.getElementById('evoOv').style.display==='grid')?true:treeWasPaused};
@@ -1225,7 +1258,7 @@ requestAnimationFrame(step);
 // Hot update: poll version.json (never cached); if the deployed version
 // differs, reload once into the new build. No banner. A sessionStorage
 // guard stops reload loops if a deploy is still propagating.
-const APP_VERSION='20261231-proto61';
+const APP_VERSION='20261231-proto62';
 async function checkHotUpdate(){
  if(location.protocol==='file:')return; // bundled offline fallback
  try{
