@@ -449,8 +449,10 @@ function gainXp(n){
  if(moon.phase==='blood')n=Math.round(n*1.5);
  p.xp+=n;checkEvolve();
 }
+function isHiddenBot(b){return !!b&&!b.isPlayer&&b.camo>0&&!(p&&p.sonar>0)} // staging: one hiding rule for body/label/marker/minimap/ring; sonar reveals everywhere or nowhere
 function castSkill(e){
  if(!e||e.dead||e.skillCd>0||e.stun>0)return false;
+ const _wasCamo=e.camo>0; // staging: vanish tell kept, casts while hidden stay hidden
  const a=animalOf(e);
  e.skillCd=a.cd*(e.isPlayer?1:1.4); // bots cast slower
  const mul=e.isPlayer?1:0.65; // bot skill damage vs anyone scaled (fairness)
@@ -525,9 +527,9 @@ function castSkill(e){
   case 'echo':e.vx=Math.cos(ang)*940;e.vy=Math.sin(ang)*940;e.sonar=Math.max(e.sonar,3);
    foesOf(e,400).forEach(o=>{o.slow=Math.max(o.slow,1.8);o.vuln=Math.max(o.vuln,2.5)});
    ringFx(e,'#4cc9f0','sonar',400,0.5);break;
-  case 'ambush':{const t=nearestFoe(e,380);if(t){e.x+=(t.x-e.x)*0.72;e.y+=(t.y-e.y)*0.72;
+  case 'ambush':{const _ox=e.x,_oy=e.y,_hid=isHiddenBot(e);const t=nearestFoe(e,380);if(t){e.x+=(t.x-e.x)*0.72;e.y+=(t.y-e.y)*0.72;
     t.bleed=Math.max(t.bleed,4.5);damage(t,bite*1.9,e)}e.camo=Math.max(e.camo,1.4);
-   ringFx(e,'#386641','camo',190,0.4);break}
+   ringFx(e,'#386641','camo',190,0.4);if(_hid){const _r=rings[rings.length-1];_r.x=_ox;_r.y=_oy}break} // staging: already-hidden ambush ring marks origin, not new hidden spot
   case 'riptide':foesOf(e,400).forEach(o=>{const d=dist(e,o)||1;o.vx+=(e.x-o.x)/d*500;o.vy+=(e.y-o.y)/d*500;
     o.slow=Math.max(o.slow,1.2);if(d<240)damage(o,bite*1.4,e)});ringFx(e,'#bc6c25','vortex',400,0.55);break;
   case 'slam':foesOf(e,280).forEach(o=>{damage(o,bite*1.6,e);o.stun=Math.max(o.stun,1.1);knock(o,480)});
@@ -540,8 +542,9 @@ function castSkill(e){
    ringFx(e,'#3a0ca3','vortex',580,0.65);break;
  }
  const fx=SKILL_FX[a.type]||['#fff','star'];
- burst(e,fx[0],e.isPlayer?22:13,fx[1],260);
- if(e.isPlayer||dist(e,p)<760)floaters.push({x:e.x,y:e.y-radiusOf(e.tier)-30-floaters.length*18,t:1.1,text:zh(a.skill),col:fx[0]});
+ const _hiddenCast=_wasCamo&&isHiddenBot({...e,camo:1}); // sonar counterplay reveals, as minimap
+ if(!_hiddenCast){burst(e,fx[0],e.isPlayer?22:13,fx[1],260);
+ if(e.isPlayer||dist(e,p)<760)floaters.push({x:e.x,y:e.y-radiusOf(e.tier)-30-floaters.length*18,t:1.1,text:zh(a.skill),col:fx[0]});}
  return true;
 }
 function useSkill(){
@@ -879,7 +882,7 @@ function update(dt){
   return cl.t>0});
  particles=particles.filter(pt=>{pt.t-=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vx*=0.92;pt.vy=pt.vy*0.92-40*dt;return pt.t>0});
  floaters=floaters.filter(f=>{f.t-=dt;f.y-=34*dt;return f.t>0});
- rings=rings.filter(r=>{r.t-=dt;r.r+=(r.max-r.r)*dt*7;if(r.fx&&!r.fx.dead){r.x=r.fx.x;r.y=r.fx.y}return r.t>0});
+ rings=rings.filter(r=>{r.t-=dt;r.r+=(r.max-r.r)*dt*7;if(r.fx&&!r.fx.dead&&!isHiddenBot(r.fx)){r.x=r.fx.x;r.y=r.fx.y}return r.t>0}); // staging: ring stays at cast origin for hidden bots, no trajectory leak
  // passive heal out of combat
  if(p.hurtCd<=0)p.hp=Math.min(p.maxHp,p.hp+2.2*dt);
  boardT-=dt;if(boardT<=0){boardT=0.5;updateHud()}
@@ -901,11 +904,11 @@ function drawAnimal(e,sx,sy){
    else if(i%3===0){x.strokeStyle='rgba(220,248,255,'+(0.1+f*0.25)+')';x.lineWidth=1.2;x.beginPath();x.arc(tx,ty,2+f*4,0,Math.PI*2);x.stroke()}});
   x.restore()}
  x.save();x.translate(sx,sy);x.rotate(e.ang||0);
- if(e.camo>0)x.globalAlpha=e.isPlayer?0.45:0; // proto68 true invisibility
- if(e.hurtCd>0&&Math.floor(simT*14)%2===0&&!(e.camo>0&&!e.isPlayer))x.globalAlpha=0.55;
+ if(e.camo>0)x.globalAlpha=e.isPlayer?0.45:(isHiddenBot(e)?0:0.55); // staging: sonar reveal = translucent, consistent with minimap
+ if(e.hurtCd>0&&Math.floor(simT*14)%2===0&&!isHiddenBot(e))x.globalAlpha=0.55;
  const _baseA=x.globalAlpha;
  const inflate=(a.type==='inflate'&&e.armor>0)?1.45:1;
- const skin=null;const nm0=a.name;
+ const skin=e.isPlayer?(SKINS[skinIdx]||null):null;const nm0=a.name; // staging: equipped skin renders on player only; bots/tree previews keep species colours
  const bodyCol=(skin&&skin.body)?skin.body:a.col, finCol=(skin&&skin.fin)?skin.fin:a.col;
  // P3 fish redesign v3: top-down chunky rounded-rect, flat, dot eyes (reference style, original drawing)
  const wag=Math.sin(simT*(e.boostT>0?14:7)+(e.idx||0))*0.22;
@@ -1026,7 +1029,7 @@ function drawAnimal(e,sx,sy){
  x.strokeStyle='rgba(28,36,48,.65)';x.lineWidth=r*0.07;
  x.beginPath();x.arc(bw*0.47,0,r*0.12,-1.2,1.2);x.stroke();
  x.restore();
- if(e._noLabel||(e.camo>0&&!e.isPlayer))return; // proto68: no name/hp leak while invisible
+ if(e._noLabel||isHiddenBot(e))return; // proto68: no name/hp leak while invisible
  // name + tier + hp
  x.save();x.textAlign='center';x.font='700 12px system-ui';x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.65)';x.lineWidth=3;
  x.strokeText(e.name+' · T'+e.tier+(e.personality?' · '+({bold:'勇',shy:'怕',greedy:'貪'}[e.personality]):''),sx,sy-r-16);x.fillText(e.name+' · T'+e.tier+(e.personality?' · '+({bold:'勇',shy:'怕',greedy:'貪'}[e.personality]):''),sx,sy-r-16);
@@ -1195,7 +1198,7 @@ function draw(){
   x.restore()});
  // bots then player
  bots.forEach(b=>{const sx=b.x-cam.x,sy=b.y-cam.y,pad=radiusOf(b.tier)*2.8+90;
-  if(sx<-pad||sx>W+pad||sy<-pad||sy>H+pad){const _sd=Math.hypot(b.x-p.x,b.y-p.y);if(p.sonar>0&&b.camo<=0&&_sd<760){x.save();x.globalAlpha=clamp((760-_sd)/300,0.15,0.9);x.fillStyle=b.tier>p.tier?'#ff3344':'#ffd166';x.beginPath();x.arc(clamp(sx,18,W-18),clamp(sy,18,H-18),6,0,Math.PI*2);x.fill();x.restore()}return}
+  if(sx<-pad||sx>W+pad||sy<-pad||sy>H+pad){const _sd=Math.hypot(b.x-p.x,b.y-p.y);if(p.sonar>0&&_sd<760){x.save();x.globalAlpha=clamp((760-_sd)/300,0.15,0.9);x.fillStyle=b.tier>p.tier?'#ff3344':'#ffd166';x.beginPath();x.arc(clamp(sx,18,W-18),clamp(sy,18,H-18),6,0,Math.PI*2);x.fill();x.restore()}return}
   drawAnimal(b,sx,sy)});
  // projectiles
  projs.forEach(pr=>{const px=pr.x-cam.x,py=pr.y-cam.y,pa=Math.atan2(pr.vy,pr.vx);
@@ -1207,7 +1210,7 @@ function draw(){
   x.restore()});
  if(p)drawAnimal(p,p.x-cam.x,p.y-cam.y);
  // status markers + skill name floaters
- [p,...bots].forEach(e=>{if(!e||e.dead||(e.camo>0&&!e.isPlayer))return;const sx=e.x-cam.x,sy=e.y-cam.y,r=radiusOf(e.tier);
+ [p,...bots].forEach(e=>{if(!e||e.dead||isHiddenBot(e))return;const sx=e.x-cam.x,sy=e.y-cam.y,r=radiusOf(e.tier);
   if(e.shieldHp>0){x.save();x.strokeStyle='rgba(160,230,255,.9)';x.lineWidth=3;x.setLineDash([8,6]);
    x.beginPath();x.arc(sx,sy,r*1.35+Math.sin(simT*6)*2,0,Math.PI*2);x.stroke();x.restore()}
   if(e.vuln>0){x.save();x.fillStyle='#ff5d8f';x.font='900 15px system-ui';x.textAlign='center';x.fillText('▼',sx,sy-r-26);x.restore()}
@@ -1238,7 +1241,7 @@ function drawMini(){
  mx.strokeStyle='#0a1420';mx.lineWidth=3;mx.lineCap='round';mx.lineJoin='round';
  CAVES.forEach(c=>{mx.beginPath();
   c.pts.forEach((pt,i)=>{i===0?mx.moveTo(pt[0]*sx,pt[1]*sy):mx.lineTo(pt[0]*sx,pt[1]*sy)});mx.stroke()});
- bots.forEach(b=>{if(b.camo>0&&p.sonar<=0)return;mx.fillStyle=b.tier>p.tier?'#ff3344':(b.tier<p.tier?'#80ed99':'#ffd166');
+ bots.forEach(b=>{if(isHiddenBot(b))return;mx.fillStyle=b.tier>p.tier?'#ff3344':(b.tier<p.tier?'#80ed99':'#ffd166');
   mx.beginPath();mx.arc(b.x*sx,b.y*sy,4,0,Math.PI*2);mx.fill()});
  mx.fillStyle='#fff';mx.strokeStyle='#ffd166';mx.lineWidth=3;
  mx.beginPath();mx.arc(p.x*sx,p.y*sy,6,0,Math.PI*2);mx.fill();mx.stroke();
